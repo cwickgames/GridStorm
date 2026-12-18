@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GridStorm: Utility & Energy Tycoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--bg:#0a111f;--bg2:#0d1628;--panel:#111b30;--panel2:#16233d;--line:#22324f;--text:#e6eefc;--dim:#8a9bba;--accent:#2ee6d6;--accent2:#ffb020;--good:#3ddc84;--warn:#ffb020;--bad:#ff4d5e;--solar:#ffd23f;--wind:#7fd7ff;--hydro:#3b82f6;--batt:#b57cff;--peak:#ff8a3d;--imp:#9aa7bd;--disp:'Rajdhani',sans-serif;--mono:'JetBrains Mono',monospace;--radius:14px;--glow:0 0 18px rgba(46,230,214,.25)}
+body.skin-crt{--bg:#020902;--bg2:#031003;--panel:#051405;--panel2:#082008;--line:#145214;--text:#9dff9d;--dim:#4fae4f;--accent:#39ff6a;--accent2:#d6ff39;--good:#39ff6a;--warn:#d6ff39;--bad:#ff5050;--solar:#d6ff39;--wind:#8bffcf;--hydro:#39c6ff;--batt:#c6ff8b;--peak:#ffb339;--imp:#6fa86f;--disp:'VT323',monospace;--mono:'VT323',monospace;--glow:0 0 14px rgba(57,255,106,.45)}
+body.skin-night{--bg:#0c0405;--bg2:#120607;--panel:#1a0a0b;--panel2:#241012;--line:#3b1a1c;--text:#ffd9c9;--dim:#b07c70;--accent:#ff5a36;--accent2:#ffb347;--good:#ffb347;--warn:#ff8f3d;--bad:#ff2d4a;--solar:#ffcf5a;--wind:#ff9e80;--hydro:#d9776b;--batt:#ff7aa2;--peak:#ff5a36;--imp:#9c6a62;--glow:0 0 16px rgba(255,90,54,.3)}
+body.skin-blueprint{--bg:#0a3566;--bg2:#0c3d75;--panel:#0d4785;--panel2:#11549b;--line:#4d86c4;--text:#f2f8ff;--dim:#a9c8ec;--accent:#ffffff;--accent2:#ffe27a;--good:#9fffc4;--warn:#ffe27a;--bad:#ff8a8a;--solar:#ffe27a;--wind:#c9f0ff;--hydro:#7fc4ff;--batt:#e2c6ff;--peak:#ffb38a;--imp:#c1d4ea;--glow:0 0 0 transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:14px;overscroll-behavior:none}
+body.skin-blueprint{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+body.skin-crt::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);z-index:999}
+body.skin-crt{font-family:'VT323',monospace;font-size:17px;text-shadow:0 0 4px rgba(57,255,106,.5)}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;padding-left:var(--sal);padding-right:var(--sar)}
+.hud{padding:calc(10px + var(--sat)) 12px 8px;background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:1px solid var(--line);position:relative;z-index:5}
+.hud-top{display:flex;align-items:center;gap:8px}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--accent);text-shadow:var(--glow);white-space:nowrap}
+.logo b{color:var(--accent2)}
+.region-chip{font-size:11px;font-weight:700;padding:3px 7px;border-radius:20px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.clock{margin-left:auto;text-align:right;font-family:var(--mono);font-size:12px;line-height:1.2}
+.clock small{display:block;color:var(--dim);font-size:10px}
+.speed{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;font-family:var(--mono);font-size:11px;padding:4px 6px;font-weight:700}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr .8fr;gap:6px;margin-top:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 7px;min-width:0}
+.stat label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)}
+.stat span{font-family:var(--mono);font-weight:700;font-size:14px;white-space:nowrap}
+.ticker{margin:0 12px;margin-top:8px;border-radius:10px;padding:7px 10px;font-size:12.5px;display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line)}
+.ticker.active{border-color:var(--warn);background:linear-gradient(90deg,rgba(255,176,32,.16),var(--panel))}
+.ticker.severe{border-color:var(--bad);background:linear-gradient(90deg,rgba(255,77,94,.18),var(--panel));animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(255,77,94,.18)}}
+.ticker .ic{font-size:20px}
+.ticker b{font-weight:700}
+main{flex:1;overflow-y:auto;padding:10px 12px calc(90px + var(--sab));-webkit-overflow-scrolling:touch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-family:var(--disp);font-size:17px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.card h3 .r{margin-left:auto;font-family:Inter;font-size:11px;color:var(--dim);text-transform:none;letter-spacing:0;font-weight:500}
+.dim{color:var(--dim)} .mono{font-family:var(--mono)} .good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)} .acc{color:var(--accent)}
+.small{font-size:11.5px}
+.tabs{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg2);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--sab));z-index:6}
+.tab{background:none;border:none;color:var(--dim);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;font-family:inherit;position:relative}
+.tab i{font-style:normal;font-size:19px;filter:grayscale(.6);opacity:.8}
+.tab.on{color:var(--accent);background:var(--panel)}
+.tab.on i{filter:none;opacity:1}
+.tab .dot{position:absolute;top:3px;right:18%;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
+.tab .dot.show{display:block}
+button.btn{font-family:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font-weight:700;border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer;transition:transform .08s,opacity .2s}
+button.btn:active{transform:scale(.96)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn.warnb{background:var(--accent2);border-color:var(--accent2)}
+button.btn.dis,button.btn:disabled{opacity:.38;pointer-events:none}
+button.btn.sm{padding:6px 9px;font-size:12px;border-radius:8px}
+button.btn.full{width:100%}
+.row{display:flex;align-items:center;gap:8px}
+.row .grow{flex:1;min-width:0}
+.bar{height:7px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+/* map */
+.mapwrap{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--panel2),var(--bg) 75%);border:1px solid var(--line)}
+.mapwrap svg{display:block;width:100%;height:auto}
+.flow{stroke-dasharray:4 10;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.flow.rev{animation-direction:reverse}
+.node-label{font-family:var(--mono);font-size:10px;fill:var(--text)}
+.node-sub{font-family:var(--mono);font-size:9px;fill:var(--dim)}
+/* mix bar */
+.mix{display:flex;height:16px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.mix i{display:block;height:100%;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:11px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
+/* city cards */
+.city{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.city.sel{border-color:var(--accent);box-shadow:var(--glow)}
+.city .wx{font-size:28px;grid-row:span 2}
+.city .nm{font-weight:700}
+.city .meta{font-size:11px;color:var(--dim);font-family:var(--mono)}
+.city .ld{text-align:right;font-family:var(--mono);font-weight:700}
+.city .strain{grid-column:2/4}
+.city.locked{opacity:.75;border-style:dashed}
+.city.trip{border-color:var(--bad);animation:pulse 1.2s infinite}
+.fc{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.fc .h{flex:0 0 44px;text-align:center;background:var(--panel2);border-radius:8px;padding:5px 2px;font-size:10px;border:1px solid transparent}
+.fc .h.ev{border-color:var(--warn)}
+.fc .h b{display:block;font-size:17px;margin:2px 0}
+.fc .h .t{font-family:var(--mono);font-weight:700;font-size:11px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{background:none;border:none;color:var(--dim);font-family:inherit;font-weight:700;font-size:12px;padding:8px 2px;border-radius:7px}
+.seg button.on{background:var(--accent);color:var(--bg)}
+.gauge{display:flex;gap:10px}
+.gauge>div{flex:1;background:var(--panel2);border-radius:12px;padding:10px;border:1px solid var(--line)}
+.tank{height:70px;border-radius:8px;background:var(--bg);border:1px solid var(--line);position:relative;overflow:hidden;margin:6px 0}
+.tank i{position:absolute;left:0;right:0;bottom:0;transition:height .5s}
+.tank span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.flows{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px}
+.flows .v{font-family:var(--mono);font-weight:700;text-align:right}
+canvas{width:100%;display:block}
+.unit{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px;background:var(--panel2);border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
+.unit .ic{font-size:30px;text-align:center}
+.unit .nm{font-weight:700}
+.unit .ct{font-family:var(--mono);color:var(--accent);font-weight:700}
+.contract{padding:10px;border-radius:12px;background:var(--panel2);margin-bottom:8px;border:1px solid var(--line)}
+.contract.done{border-color:var(--good)} .contract.fail{border-color:var(--bad);opacity:.7}
+.contract .rw{font-family:var(--mono);color:var(--good);font-weight:700}
+.boosts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.boost{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:11px;font-family:inherit;color:var(--text)}
+.boost b{display:block;font-size:20px}
+.boost .tag{display:inline-block;margin-top:4px;font-size:9.5px;font-weight:700;background:var(--accent2);color:#111;border-radius:6px;padding:2px 5px}
+.boost.on{border-color:var(--good)} .boost.on .tag{background:var(--good)}
+.shopi{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px;background:var(--panel2);border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
+.shopi .ic{font-size:30px;text-align:center}
+.price{font-family:var(--mono);font-weight:700}
+.skinprev{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skinprev button{border-radius:12px;padding:10px;border:2px solid var(--line);text-align:left;font-family:inherit;color:#fff;font-weight:700;font-size:12px;min-height:74px;position:relative}
+.skinprev button.on{border-color:var(--accent)}
+.skinprev small{display:block;font-weight:500;opacity:.8;margin-top:3px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:18px 14px calc(26px + var(--sab));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.modal h2{font-family:var(--disp);letter-spacing:1px;margin:0 0 6px;font-size:24px;color:var(--accent)}
+.rpick{padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.rpick:active{border-color:var(--accent)}
+.rpick h4{margin:0;font-family:var(--disp);font-size:19px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.rpick .cities{font-size:11px;color:var(--dim);font-family:var(--mono);margin-top:4px}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:60;pointer-events:none}
+.toast{background:rgba(17,27,48,.97);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:7px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);animation:tin .25s ease-out;pointer-events:none;color:#e6eefc;font-size:12.5px;line-height:1.3}
+body.skin-crt .toast{background:#031003;color:var(--text)}
+.toast .ti{font-size:17px}
+.toast b{font-weight:700;margin-right:4px}
+.toast.out{opacity:0;transform:translateY(-6px);transition:.3s}
+@keyframes tin{from{transform:translateY(-20px);opacity:0}}
+.ad{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px}
+.ad .ring{width:110px;height:110px;border-radius:50%;border:6px solid #333;border-top-color:#2ee6d6;animation:spin 1s linear infinite;margin:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.badge.g{color:var(--good);border-color:var(--good)}
+.tech{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:9px;background:var(--panel2);border-radius:12px;margin-bottom:7px;border:1px solid var(--line)}
+.tech .ic{font-size:24px;text-align:center}
+.pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.pips i{width:7px;height:7px;border-radius:2px;background:var(--line)} .pips i.on{background:var(--accent)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px}
+.kv .v{font-family:var(--mono);font-weight:700;text-align:right}
+.alert-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.alert-item:last-child{border:none}
+.alert-item .ti{font-size:18px}
+.coach{border:1px dashed var(--accent);background:linear-gradient(135deg,rgba(46,230,214,.08),transparent)}
+#tut{position:absolute;left:8px;right:8px;bottom:calc(66px + var(--sab));z-index:7;background:var(--bg2);border:1.5px solid var(--accent);border-radius:16px;padding:10px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.55),var(--glow);display:none;animation:up .25s ease-out}
+#tut .tut-t{font-family:var(--disp);font-size:18px;letter-spacing:.5px;margin:3px 0 2px}
+#tut .tut-x{background:none;border:none;color:var(--dim);font-family:inherit;font-size:12px;margin-left:8px;text-decoration:underline}
+main.tut-pad{padding-bottom:calc(250px + var(--sab))}
+.tut-hl{position:relative;outline:2.5px solid var(--accent2)!important;outline-offset:3px;border-radius:12px;animation:tuthl 1.2s ease-in-out infinite!important}
+@keyframes tuthl{50%{outline-color:transparent;box-shadow:0 0 22px var(--accent2)}}
+input.code{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="hud-top">
+      <div class="logo">GRID<b>STORM</b></div>
+      <div class="region-chip" id="regionChip">—</div>
+      <div class="clock"><span id="clk">--:--</span><small id="clkSub">—</small></div>
+      <button class="speed" id="speedBtn">60×</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><label>Cash</label><span id="sCash">$0</span></div>
+      <div class="stat"><label>Net / hr</label><span id="sRate">$0</span></div>
+      <div class="stat"><label>Spot $/MWh</label><span id="sSpot">$0</span></div>
+      <div class="stat"><label>Rep</label><span id="sRep">0</span></div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker"><span class="ic">📡</span><span id="tickTxt">Forecast desk online.</span></div>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="modalRoot"></div>
+<script>
+window.Engine = (() => {
+// ===================== GRIDSTORM ENGINE (pure logic, no DOM) =====================
+const HOUR = 3600e3, MIN = 60e3;
+
+// ---------- Regions & cities (real coordinates, approximate NOAA climate normals) ----------
+// jan/jul: [avg high °F, avg low °F]; wind: mean mph; cloud: mean cover 0..1; base: game-scale MW load
+const REGIONS = {
+  pnw: { name: 'Pacific Northwest', short: 'PNW', tier: 1, start: true, retail: 90, spotBase: 38, cap: 1000, fuel: 92,
+    hydro: true, goal: 1.2e6, eventRate: 1.0, heatCoef: 0.016, coolCoef: 0.014,
+    blurb: 'Big hydro, gray skies, electric heat. Snowpack is your battery. Forgiving start.',
+    events: ['coldsnap', 'atmriver', 'windstorm', 'calm', 'heatwave', 'icestorm'],
+    cities: [
+      { id: 'spokane', name: 'Spokane', st: 'WA', lat: 47.66, lon: -117.43, tz: -8, jan: [34, 23], jul: [85, 58], wind: 8, cloud: 0.62, base: 90 },
+      { id: 'seattle', name: 'Seattle', st: 'WA', lat: 47.61, lon: -122.33, tz: -8, jan: [48, 37], jul: [76, 56], wind: 9, cloud: 0.7, base: 210, unlock: 90e3 },
+      { id: 'portland', name: 'Portland', st: 'OR', lat: 45.52, lon: -122.68, tz: -8, jan: [48, 36], jul: [81, 58], wind: 7, cloud: 0.68, base: 170, unlock: 325e3 },
+    ] },
+  midwest: { name: 'Midwest (MISO)', short: 'MISO', tier: 1, start: true, retail: 86, spotBase: 36, cap: 1000, fuel: 88,
+    hydro: false, goal: 1.3e6, eventRate: 1.1, heatCoef: 0.013, coolCoef: 0.017,
+    blurb: 'Wind-rich plains and brutal polar vortex cold snaps. Wind farms print money until they don\'t.',
+    events: ['coldsnap', 'windstorm', 'calm', 'heatwave', 'icestorm', 'coldsnap'],
+    cities: [
+      { id: 'desmoines', name: 'Des Moines', st: 'IA', lat: 41.59, lon: -93.62, tz: -6, jan: [31, 14], jul: [86, 67], wind: 12, cloud: 0.55, base: 95 },
+      { id: 'minneapolis', name: 'Minneapolis', st: 'MN', lat: 44.98, lon: -93.27, tz: -6, jan: [24, 9], jul: [83, 65], wind: 11, cloud: 0.6, base: 190, unlock: 100e3 },
+      { id: 'chicago', name: 'Chicago', st: 'IL', lat: 41.88, lon: -87.63, tz: -6, jan: [32, 18], jul: [84, 68], wind: 12, cloud: 0.62, base: 260, unlock: 375e3 },
+    ] },
+  northeast: { name: 'Northeast (ISO-NE / NYISO)', short: 'NE', tier: 1, start: true, retail: 112, spotBase: 48, cap: 1500, fuel: 105,
+    hydro: true, hydroScale: 0.5, goal: 2.0e6, eventRate: 1.1, heatCoef: 0.012, coolCoef: 0.02,
+    blurb: 'Dense cities, pricey gas, nor\'easters and summer heat domes. High rates, high stakes.',
+    events: ['coldsnap', 'noreaster', 'heatwave', 'windstorm', 'calm', 'icestorm'],
+    cities: [
+      { id: 'boston', name: 'Boston', st: 'MA', lat: 42.36, lon: -71.06, tz: -5, jan: [37, 23], jul: [82, 66], wind: 12, cloud: 0.58, base: 110 },
+      { id: 'philadelphia', name: 'Philadelphia', st: 'PA', lat: 39.95, lon: -75.17, tz: -5, jan: [41, 26], jul: [87, 69], wind: 9, cloud: 0.55, base: 200, unlock: 110e3 },
+      { id: 'newyork', name: 'New York', st: 'NY', lat: 40.71, lon: -74.0, tz: -5, jan: [39, 28], jul: [85, 70], wind: 10, cloud: 0.56, base: 320, unlock: 450e3 },
+    ] },
+  ercot: { name: 'Texas (ERCOT)', short: 'ERCOT', tier: 1, start: true, retail: 84, spotBase: 34, cap: 5000, fuel: 78,
+    hydro: false, goal: 1.6e6, eventRate: 1.25, heatCoef: 0.012, coolCoef: 0.022, isolated: true,
+    blurb: 'An island grid with a $5,000/MWh price cap. Sun, wind, and heat. Fortunes made in an afternoon.',
+    events: ['heatwave', 'coldsnap', 'calm', 'windstorm', 'heatwave', 'icestorm'],
+    cities: [
+      { id: 'austin', name: 'Austin', st: 'TX', lat: 30.27, lon: -97.74, tz: -6, jan: [62, 42], jul: [97, 75], wind: 8, cloud: 0.42, base: 100 },
+      { id: 'dallas', name: 'Dallas', st: 'TX', lat: 32.78, lon: -96.8, tz: -6, jan: [57, 37], jul: [96, 77], wind: 11, cloud: 0.42, base: 230, unlock: 110e3 },
+      { id: 'houston', name: 'Houston', st: 'TX', lat: 29.76, lon: -95.37, tz: -6, jan: [63, 45], jul: [94, 76], wind: 9, cloud: 0.5, base: 290, unlock: 425e3 },
+    ] },
+  desert: { name: 'Desert Southwest', short: 'DSW', tier: 2, retail: 94, spotBase: 40, cap: 2000, fuel: 90,
+    hydro: true, hydroScale: 0.35, goal: 2.8e6, eventRate: 1.3, heatCoef: 0.01, coolCoef: 0.03,
+    blurb: 'Endless sun, 118°F heat domes, dust storms that blind your panels. AC load is everything.',
+    events: ['heatwave', 'heatwave', 'dust', 'monsoon', 'calm', 'coldsnap'],
+    cities: [
+      { id: 'tucson', name: 'Tucson', st: 'AZ', lat: 32.22, lon: -110.97, tz: -7, jan: [66, 41], jul: [100, 75], wind: 6, cloud: 0.22, base: 110 },
+      { id: 'lasvegas', name: 'Las Vegas', st: 'NV', lat: 36.17, lon: -115.14, tz: -8, jan: [58, 39], jul: [105, 82], wind: 7, cloud: 0.2, base: 220, unlock: 150e3 },
+      { id: 'phoenix', name: 'Phoenix', st: 'AZ', lat: 33.45, lon: -112.07, tz: -7, jan: [67, 46], jul: [106, 84], wind: 5, cloud: 0.2, base: 330, unlock: 540e3 },
+    ] },
+  gulf: { name: 'Gulf Coast', short: 'GULF', tier: 2, retail: 98, spotBase: 42, cap: 3000, fuel: 82,
+    hydro: false, goal: 3.4e6, eventRate: 1.35, heatCoef: 0.01, coolCoef: 0.024,
+    blurb: 'Muggy load all year and hurricane storm surges that rip down lines. Hardening pays.',
+    events: ['hurricane', 'heatwave', 'tropical', 'calm', 'heatwave', 'windstorm'],
+    cities: [
+      { id: 'tampa', name: 'Tampa', st: 'FL', lat: 27.95, lon: -82.46, tz: -5, jan: [71, 53], jul: [91, 76], wind: 8, cloud: 0.5, base: 120 },
+      { id: 'neworleans', name: 'New Orleans', st: 'LA', lat: 29.95, lon: -90.07, tz: -6, jan: [62, 45], jul: [92, 76], wind: 8, cloud: 0.55, base: 200, unlock: 160e3 },
+      { id: 'miami', name: 'Miami', st: 'FL', lat: 25.76, lon: -80.19, tz: -5, jan: [76, 61], jul: [91, 78], wind: 9, cloud: 0.5, base: 310, unlock: 585e3 },
+    ] },
+  rockies: { name: 'Rocky Mountain', short: 'RMTN', tier: 3, retail: 104, spotBase: 44, cap: 2000, fuel: 95,
+    hydro: true, hydroScale: 0.6, goal: 4.5e6, eventRate: 1.45, heatCoef: 0.017, coolCoef: 0.015,
+    blurb: 'High-altitude passes, Chinook gusts, blizzards and ice on the lines. The final exam.',
+    events: ['blizzard', 'chinook', 'coldsnap', 'icestorm', 'heatwave', 'calm'],
+    cities: [
+      { id: 'cheyenne', name: 'Cheyenne', st: 'WY', lat: 41.14, lon: -104.82, tz: -7, jan: [39, 18], jul: [83, 56], wind: 15, cloud: 0.5, base: 100 },
+      { id: 'saltlake', name: 'Salt Lake City', st: 'UT', lat: 40.76, lon: -111.89, tz: -7, jan: [38, 22], jul: [93, 67], wind: 8, cloud: 0.5, base: 210, unlock: 175e3 },
+      { id: 'denver', name: 'Denver', st: 'CO', lat: 39.74, lon: -104.99, tz: -7, jan: [45, 18], jul: [89, 60], wind: 9, cloud: 0.45, base: 300, unlock: 630e3 },
+    ] },
+};
+const REGION_ORDER = ['pnw', 'midwest', 'northeast', 'ercot', 'desert', 'gulf', 'rockies'];
+
+// ---------- Weather events (fronts) ----------
+// dT °F, dWind mph, cloud override, precip 0..1, line derate (fraction of capacity lost), trip severity
+const EVENTS = {
+  coldsnap: { name: 'Cold Snap', icon: '❄️', dT: [-16, -30], dWind: 4, cloud: null, precip: 0.2, derate: 0, trip: 0, season: 'cold', dur: [18, 40], price: 1.15,
+    msg: (c, e) => `A cold front is dropping temps ~${Math.abs(e.mag.dT | 0)}°F across ${c} — heating load and spot prices will climb.` },
+  heatwave: { name: 'Heat Dome', icon: '🔥', dT: [12, 22], dWind: -3, cloud: 0.08, precip: 0, derate: 0.08, trip: 0, season: 'warm', dur: [24, 60], price: 1.15,
+    msg: (c, e) => `Heat dome building over ${c}: highs +${e.mag.dT | 0}°F. AC demand will spike in the late afternoon.` },
+  windstorm: { name: 'Windstorm', icon: '🌪️', dT: [-4, 2], dWind: 24, cloud: 0.75, precip: 0.4, derate: 0.2, trip: 0.12, season: 'any', dur: [8, 18], price: 1.0,
+    msg: (c) => `High-wind warning for ${c}: gusts may trip lines. Wind farms will hit cut-out speed.` },
+  calm: { name: 'Wind Drought', icon: '🌫️', dT: [-3, 3], dWind: -99, cloud: 0.15, precip: 0, derate: 0, trip: 0, season: 'any', dur: [24, 54], price: 1.12,
+    msg: (c) => `Stagnant high pressure parking over ${c}: wind output will collapse for a day or two.` },
+  atmriver: { name: 'Atmospheric River', icon: '🌧️', dT: [3, 8], dWind: 10, cloud: 0.98, precip: 1, derate: 0.05, trip: 0.04, season: 'cold', dur: [20, 44], price: 0.9,
+    msg: (c) => `Atmospheric river aimed at ${c}: solar goes dark but reservoirs will fill fast.` },
+  icestorm: { name: 'Ice Storm', icon: '🧊', dT: [-8, -14], dWind: 8, cloud: 0.95, precip: 0.6, derate: 0.4, trip: 0.2, season: 'cold', dur: [10, 22], price: 1.25,
+    msg: (c) => `Freezing rain headed for ${c}: ice loading will derate lines and may trip circuits.` },
+  noreaster: { name: "Nor'easter", icon: '🌨️', dT: [-10, -18], dWind: 22, cloud: 0.97, precip: 0.8, derate: 0.3, trip: 0.15, season: 'cold', dur: [16, 30], price: 1.2,
+    msg: (c) => `Nor'easter tracking up the coast toward ${c}: wind, snow, and line trips likely.` },
+  dust: { name: 'Haboob Dust Storm', icon: '🟫', dT: [-2, 2], dWind: 26, cloud: 0.6, precip: 0, derate: 0.15, trip: 0.1, season: 'any', dur: [6, 14], price: 1.1, solarMult: 0.35,
+    msg: (c) => `Dust wall forming near ${c}: solar output will crash and lines may fault.` },
+  monsoon: { name: 'Monsoon Burst', icon: '⛈️', dT: [-10, -4], dWind: 18, cloud: 0.9, precip: 0.9, derate: 0.2, trip: 0.12, season: 'warm', dur: [6, 14], price: 1.05,
+    msg: (c) => `Monsoon thunderstorms firing over ${c}: microbursts may trip lines, solar dips.` },
+  hurricane: { name: 'Hurricane', icon: '🌀', dT: [-4, 0], dWind: 48, cloud: 1, precip: 1, derate: 0.55, trip: 0.35, season: 'warm', dur: [14, 28], price: 1.3,
+    msg: (c) => `Hurricane landfall projected near ${c}: storm surge and 70+ mph winds. Harden up.` },
+  tropical: { name: 'Tropical Storm', icon: '🌊', dT: [-3, 0], dWind: 28, cloud: 0.98, precip: 1, derate: 0.25, trip: 0.15, season: 'warm', dur: [12, 24], price: 1.1,
+    msg: (c) => `Tropical storm brushing ${c}: heavy rain, gusty winds, scattered outages.` },
+  blizzard: { name: 'Blizzard', icon: '🌨️', dT: [-18, -30], dWind: 26, cloud: 0.98, precip: 0.7, derate: 0.35, trip: 0.2, season: 'cold', dur: [16, 32], price: 1.3,
+    msg: (c) => `Blizzard over the passes near ${c}: whiteout, -20°F wind chills, line icing.` },
+  chinook: { name: 'Chinook Winds', icon: '💨', dT: [18, 30], dWind: 30, cloud: 0.2, precip: 0, derate: 0.15, trip: 0.1, season: 'cold', dur: [8, 18], price: 0.85,
+    msg: (c) => `Chinook winds roaring down the Front Range toward ${c}: temps jump 25°F, wind farms surge.` },
+};
+
+// ---------- Build catalog ----------
+const UNITS = {
+  solar:   { name: 'Solar Farm', icon: '☀️', mw: 25, cost: 8e3, upkeep: 25, desc: '25 MW nameplate. Output follows sun angle and cloud cover.' },
+  wind:    { name: 'Wind Farm', icon: '🌬️', mw: 30, cost: 12e3, upkeep: 45, desc: '30 MW. Starts at 7 mph, full power at 28 mph, cuts out above 55 mph.' },
+  battery: { name: 'Battery Bank', icon: '🔋', mw: 20, mwh: 80, cost: 10e3, upkeep: 20, desc: '20 MW / 80 MWh. Bank cheap power, dump it into price spikes.' },
+  peaker:  { name: 'Gas Peaker', icon: '🔥', mw: 40, cost: 7e3, upkeep: 35, desc: '40 MW on demand. Reliable but you pay fuel on every MWh.' },
+  hydro:   { name: 'Hydro Turbine', icon: '💧', mw: 45, res: 1100, cost: 24e3, upkeep: 60, desc: '45 MW dispatchable + 1,100 MWh reservoir fed by rain & snowmelt.' },
+};
+const COST_GROWTH = 1.16;
+
+// ---------- Permanent tech (Grid Credits) ----------
+const TECH = {
+  automation: { name: 'Grid Automation', icon: '🤖', max: 1, cost: () => 3, desc: 'Auto-dispatch learns price arbitrage: charges batteries when cheap, dumps them into spikes, runs peakers for profit.' },
+  supercap:   { name: 'Super-Capacitors', icon: '⚡', max: 5, cost: l => 2 + l * 2, desc: '+12% battery charge/discharge rate and +2% round-trip efficiency per level.' },
+  transmission:{ name: 'Transmission Efficiency', icon: '🗼', max: 5, cost: l => 2 + l * 2, desc: '+8% line & interconnect capacity, −0.6% line losses per level.' },
+  forecast:   { name: 'Advanced Forecasting', icon: '📡', max: 3, cost: l => 3 + l * 3, desc: '+12h forecast horizon and earlier storm alerts per level.' },
+  hardening:  { name: 'Weather Hardening', icon: '🛡️', max: 3, cost: l => 3 + l * 3, desc: '−25% storm line derating and trip chance per level.' },
+  capital:    { name: 'Capital Access', icon: '🏦', max: 5, cost: l => 1 + l * 2, desc: '+$60k starting cash in every new region per level.' },
+  trader:     { name: "Trader's Desk", icon: '📈', max: 5, cost: l => 2 + l * 2, desc: '+4% on every MWh sold into the spot market per level.' },
+};
+
+// ---------- Deterministic helpers ----------
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+function smoothNoise(seedStr, tHours, periods) { // sum of sines, deterministic, range ~[-1,1]
+  let v = 0, w = 0;
+  periods.forEach((p, i) => { const ph = hash(seedStr + i) * Math.PI * 2; const amp = 1 / (i + 1); v += Math.sin(tHours / p * Math.PI * 2 + ph) * amp; w += amp; });
+  return v / w;
+}
+function dayOfYear(t) { const d = new Date(t); const s = Date.UTC(d.getUTCFullYear(), 0, 0); return (t - s) / 864e5; }
+function localHour(city, t) { return ((new Date(t).getUTCHours() + new Date(t).getUTCMinutes() / 60 + city.tz) % 24 + 24) % 24; }
+
+// ---------- Weather model ----------
+function eventIntensity(ev, t) { // ramp in 4h, ramp out 4h
+  if (t < ev.start || t > ev.end) return 0;
+  const ramp = 4 * HOUR;
+  return clamp(Math.min((t - ev.start) / ramp, (ev.end - t) / ramp), 0, 1);
+}
+function weatherAt(city, t, events) {
+  const th = t / HOUR;
+  const doy = dayOfYear(t);
+  const seasonal = (1 - Math.cos((doy - 20) / 365 * 2 * Math.PI)) / 2; // 0 mid-Jan → 1 mid-Jul
+  const hi = lerp(city.jan[0], city.jul[0], seasonal), lo = lerp(city.jan[1], city.jul[1], seasonal);
+  const lh = localHour(city, t);
+  const diurnal = Math.cos((lh - 15.5) / 24 * 2 * Math.PI); // peak ~3:30pm
+  let temp = (hi + lo) / 2 + (hi - lo) / 2 * diurnal + smoothNoise(city.id + 'T', th, [31, 77, 151]) * 5;
+  let wind = city.wind * (1 + 0.55 * smoothNoise(city.id + 'W', th, [9, 23, 61])) * (1 + 0.15 * Math.cos((lh - 16) / 24 * 2 * Math.PI));
+  let cloud = clamp(city.cloud + 0.35 * smoothNoise(city.id + 'C', th, [13, 41, 97]), 0, 1);
+  let precip = clamp((cloud - 0.7) * 2, 0, 1) * 0.5;
+  let derate = 0, trip = 0, solarMult = 1, priceMult = 1, active = null;
+  for (const ev of events) {
+    const k = eventIntensity(ev, t) * (ev.cityMult?.[city.id] ?? 1);
+    if (k <= 0) continue;
+    const def = EVENTS[ev.type]; const kk = Math.min(1, k);
+    temp += ev.mag.dT * k;
+    if (def.dWind === -99) wind *= (1 - 0.82 * kk); else wind += def.dWind * k * ev.mag.w;
+    if (def.cloud != null) cloud = clamp(lerp(cloud, def.cloud, kk), 0, 1);
+    precip = Math.max(precip, def.precip * kk);
+    derate = Math.max(derate, def.derate * kk);
+    trip = Math.max(trip, def.trip * kk);
+    if (def.solarMult) solarMult = Math.min(solarMult, lerp(1, def.solarMult, kk));
+    priceMult = Math.max(priceMult, lerp(1, def.price, kk));
+    if (!active || k > active.k) active = { type: ev.type, k, id: ev.id };
+  }
+  wind = Math.max(0, wind);
+  // Solar geometry
+  const decl = 23.44 * Math.sin(2 * Math.PI * (284 + doy) / 365) * Math.PI / 180;
+  const utcH = (t % 864e5) / HOUR;
+  const solarTime = utcH + city.lon / 15;
+  const ha = (solarTime - 12) * 15 * Math.PI / 180;
+  const lat = city.lat * Math.PI / 180;
+  const sinEl = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+  const clear = sinEl > 0 ? 1050 * Math.pow(sinEl, 1.15) : 0;
+  const ghi = clear * (1 - 0.75 * Math.pow(cloud, 3.4)) * solarMult;
+  return { temp, wind, cloud, precip, ghi, sunEl: Math.asin(clamp(sinEl, -1, 1)) * 180 / Math.PI, derate, trip, priceMult, active, lh };
+}
+function wxIcon(w) {
+  if (w.active && w.active.k > 0.3) return EVENTS[w.active.type].icon;
+  if (w.precip > 0.35) return w.temp < 33 ? '🌨️' : '🌧️';
+  if (w.wind > 25) return '💨';
+  const day = w.sunEl > 0;
+  if (w.cloud > 0.75) return '☁️';
+  if (w.cloud > 0.45) return day ? '⛅' : '☁️';
+  return day ? '☀️' : '🌙';
+}
+
+// ---------- Load model ----------
+function loadShape(lh) { // residential/commercial blend, dual peak
+  return 0.72 + 0.16 * Math.exp(-Math.pow((lh - 8) / 2.2, 2)) + 0.28 * Math.exp(-Math.pow((lh - 18.5) / 2.8, 2)) + 0.12 * Math.exp(-Math.pow((lh - 13.5) / 4, 2));
+}
+function cityLoad(city, region, w, t) {
+  const hdd = Math.max(0, 60 - w.temp), cdd = Math.max(0, w.temp - 72);
+  const dow = new Date(t + city.tz * HOUR).getUTCDay();
+  const wk = (dow === 0 || dow === 6) ? 0.93 : 1;
+  return city.base * loadShape(w.lh) * wk * (1 + hdd * region.heatCoef + cdd * region.coolCoef * (1 + cdd / 60));
+}
+
+// ---------- Spot price ----------
+function spotPrice(region, rid, t, cityW, idx) {
+  const avgWind = cityW.reduce((s, w) => s + w.wind, 0) / cityW.length;
+  const sun = cityW.reduce((s, w) => s + w.ghi, 0) / cityW.length / 1000;
+  const pm = Math.max(...cityW.map(w => w.priceMult));
+  const windIdx = Math.min(avgWind, 30) / 11;
+  let p = region.spotBase * (0.5 + 0.62 * Math.pow(idx, 2.4)) * (1.18 - 0.14 * Math.min(windIdx, 2.2)) * (1.08 - 0.16 * sun) * pm;
+  if (idx > 1.18) p += region.spotBase * (region.cap > 2500 ? 22 : 9) * Math.pow(idx - 1.18, 2.2) * pm;
+  p *= 1 + 0.1 * smoothNoise(rid + 'P', t / HOUR, [3, 7, 17]);
+  if (windIdx > 1.9 && idx < 0.86 && pm <= 1.01) p -= region.spotBase * (windIdx - 1.9) * 1.4; // negative pricing on windy nights
+  return clamp(p, -30, region.cap);
+}
+
+// ---------- Game state ----------
+function techLvl(S, k) { return S.meta.tech[k] || 0; }
+function newRun(meta, rid, now) {
+  const R = REGIONS[rid];
+  const cities = {};
+  R.cities.forEach((c, i) => { cities[c.id] = { online: i === 0, lineLvl: 0, trippedUntil: 0, servedPct: 1 }; });
+  const units = { solar: 0, wind: 0, battery: 0, peaker: 1, hydro: R.hydro ? 1 : 0 };
+  return {
+    rid, startedAt: now, cash: 120e3 + 60e3 * (meta.tech.capital || 0), rep: 70, earned: 0,
+    units, upg: { trackers: 0, turbines: 0, interconnect: 0 },
+    soc: 0, reservoir: R.hydro ? 0.65 * UNITS.hydro.res * (R.hydroScale || 1) : 0,
+    cities, events: [], nextEventId: 1, lastEventRoll: now,
+    modes: { battery: 'auto', peaker: 'auto', hydro: 'auto' },
+    contracts: [], offers: [], nextContractRefresh: now, contractSeq: 1,
+    hist: [], histAcc: null, lastHist: 0,
+    avgPrice: R.spotBase, last: null,
+    ledger: { retail: 0, spot: 0, imports: 0, fuel: 0, upkeep: 0, blackoutMWh: 0 },
+    alerted: {},
+  };
+}
+function newGame(now) {
+  return {
+    v: 1, clockMode: 'fast', gameTime: now, lastReal: now,
+    meta: { credits: 0, tech: {}, stabilized: [], unlocked: REGION_ORDER.filter(r => REGIONS[r].start), skin: 'ops', ownedSkins: ['ops'], adFree: false, boosts: {}, stats: { prestiges: 0, adsWatched: 0 } },
+    run: null, log: [], seenTips: {},
+  };
+}
+
+// ---------- Derived capacities ----------
+function lineCap(S, cityDef, cityState) {
+  return cityDef.base * 1.32 * Math.pow(1.38, cityState.lineLvl) * (1 + 0.08 * techLvl(S, 'transmission'));
+}
+function interconnectCap(S) { const R = REGIONS[S.run.rid]; return (R.isolated ? 110 : 140) * (1 + 0.45 * S.run.upg.interconnect) * (1 + 0.08 * techLvl(S, 'transmission')); }
+function battRate(S) { return S.run.units.battery * UNITS.battery.mw * (1 + 0.12 * techLvl(S, 'supercap')); }
+function battCap(S) { return S.run.units.battery * UNITS.battery.mwh; }
+function battEff(S) { return 0.86 + 0.02 * techLvl(S, 'supercap'); }
+function hydroCap(S) { return S.run.units.hydro * UNITS.hydro.mw * (REGIONS[S.run.rid].hydroScale || 1); }
+function resCap(S) { return S.run.units.hydro * UNITS.hydro.res * (REGIONS[S.run.rid].hydroScale || 1); }
+function lossPct(S) { return Math.max(0.01, 0.045 - 0.006 * techLvl(S, 'transmission')); }
+function unitCost(S, k) { return Math.round(UNITS[k].cost * Math.pow(COST_GROWTH, S.run.units[k] - (k === 'peaker' ? 1 : 0) - (k === 'hydro' && REGIONS[S.run.rid].hydro ? 1 : 0))); }
+function lineUpgCost(cityDef, cs) { return Math.round(cityDef.base * 260 * Math.pow(1.9, cs.lineLvl)); }
+function interUpgCost(S) { return Math.round(30e3 * Math.pow(1.75, S.run.upg.interconnect)); }
+function trackerCost(S) { return Math.round(25e3 * Math.pow(2.1, S.run.upg.trackers)); }
+function turbineCost(S) { return Math.round(30e3 * Math.pow(2.1, S.run.upg.turbines)); }
+function boostActive(S, k, realNow) { return (S.meta.boosts[k] || 0) > realNow; }
+
+// ---------- Event generation ----------
+function rollEvents(S, t, onAlert) {
+  const run = S.run, R = REGIONS[run.rid];
+  run.events = run.events.filter(e => e.end > t - 2 * HOUR);
+  while (run.lastEventRoll + HOUR <= t) {
+    run.lastEventRoll += HOUR;
+    const tt = run.lastEventRoll;
+    const pending = run.events.filter(e => e.end > tt).length;
+    if (pending >= 2) continue;
+    const rng = mulberry(Math.floor(hash(run.rid + tt) * 1e9));
+    if (rng() > (1 / 44) * R.eventRate) continue;
+    // season weighting
+    const c0 = R.cities[0]; const doy = dayOfYear(tt); const seasonal = (1 - Math.cos((doy - 20) / 365 * 2 * Math.PI)) / 2;
+    const mid = (lerp(c0.jan[0], c0.jul[0], seasonal) + lerp(c0.jan[1], c0.jul[1], seasonal)) / 2;
+    const pool = R.events.filter(ty => { const s = EVENTS[ty].season; return s === 'any' || (s === 'cold' && mid < 62) || (s === 'warm' && mid > 55); });
+    if (!pool.length) continue;
+    const type = pool[Math.floor(rng() * pool.length)];
+    const def = EVENTS[type];
+    const lead = (6 + rng() * 14 + 6 * techLvl(S, 'forecast')) * HOUR;
+    const dur = (def.dur[0] + rng() * (def.dur[1] - def.dur[0])) * HOUR;
+    const cityMult = {}; R.cities.forEach(c => cityMult[c.id] = 0.7 + rng() * 0.45);
+    const ev = { id: run.nextEventId++, type, start: tt + lead, end: tt + lead + dur, announced: tt, mag: { dT: lerp(def.dT[0], def.dT[1], rng()), w: 0.8 + rng() * 0.4 }, cityMult };
+    if (run.events.some(e => !(ev.end < e.start || ev.start > e.end))) continue; // no overlap
+    run.events.push(ev);
+    const online = R.cities.filter(c => run.cities[c.id].online);
+    const label = online.length > 1 ? `${online[0].name} and your grid zone` : online[0].name;
+    onAlert && onAlert({ t: tt, ev, text: def.msg(label, ev) });
+  }
+}
+
+// ---------- Contracts ----------
+function makeOffer(S, t) {
+  const run = S.run, R = REGIONS[run.rid];
+  const rng = mulberry(Math.floor(hash(run.rid + t + run.contractSeq) * 1e9));
+  const online = R.cities.filter(c => run.cities[c.id].online);
+  const city = online[Math.floor(rng() * online.length)];
+  const scale = online.reduce((s, c) => s + c.base, 0);
+  const kinds = ['reliability', 'peaksale', 'green', 'peakhour'];
+  if (run.events.some(e => e.start > t && e.start - t < 20 * HOUR)) kinds.push('storm', 'storm');
+  const kind = kinds[Math.floor(rng() * kinds.length)];
+  const id = run.contractSeq++;
+  const base = scale * R.retail * (0.9 + rng() * 0.6);
+  if (kind === 'reliability') return { id, kind, city: city.id, title: `${city.name} Reliability Pledge`, desc: `Serve 100% of ${city.name}'s load for 24h. Any outage voids it.`, dur: 24, reward: Math.round(base * 1.6 / 100) * 100, rep: 4 };
+  if (kind === 'peaksale') { const mwh = Math.round(scale * (0.4 + rng() * 0.5) / 10) * 10; const px = Math.round(R.spotBase * (1.3 + rng() * 0.5)); return { id, kind, target: mwh, px, title: 'Peak Capacity Sale', desc: `Sell ${mwh} MWh into the spot market at prices ≥ $${px}/MWh within 24h.`, dur: 24, reward: Math.round(base * 1.2 / 100) * 100, rep: 2 }; }
+  if (kind === 'green') { const mwh = Math.round(scale * (1.2 + rng() * 1.4) / 10) * 10; return { id, kind, target: mwh, title: 'Renewable Delivery', desc: `Generate ${mwh} MWh from solar + wind within 24h.`, dur: 24, reward: Math.round(base * 1.3 / 100) * 100, rep: 3 }; }
+  if (kind === 'peakhour') { return { id, kind, title: 'Evening Peak Self-Supply', desc: `Cover the 5–9pm peak with ≤ 15% imports for 3 evenings straight.`, dur: 72, target: 3, reward: Math.round(base * 2.2 / 100) * 100, rep: 4 }; }
+  const ev = run.events.find(e => e.start > t);
+  return { id, kind: 'storm', ev: ev.id, title: `${EVENTS[ev.type].name} Readiness`, desc: `Zero blackouts across your grid from now until the ${EVENTS[ev.type].name.toLowerCase()} clears.`, dur: (ev.end - t) / HOUR, reward: Math.round(base * 2.6 / 100) * 100, rep: 6 };
+}
+function refreshOffers(S, t) {
+  const run = S.run;
+  if (t < run.nextContractRefresh && run.offers.length) return;
+  run.offers = [];
+  for (let tries = 0; run.offers.length < 3 && tries < 12; tries++) { const o = makeOffer(S, t + tries * 7919); if (!run.offers.some(x => x.kind === o.kind) || tries > 8) run.offers.push(o); }
+  run.nextContractRefresh = t + 8 * HOUR;
+}
+function acceptContract(S, id, t) {
+  const run = S.run; const i = run.offers.findIndex(o => o.id === id);
+  if (i < 0 || run.contracts.length >= 3) return false;
+  const c = run.offers.splice(i, 1)[0];
+  Object.assign(c, { started: t, deadline: t + c.dur * HOUR, progress: 0, failed: false, lastEve: null });
+  run.contracts.push(c); return true;
+}
+
+// ---------- Core simulation step ----------
+function step(S, dtH, realNow, hooks = {}) {
+  const run = S.run; if (!run) return;
+  const R = REGIONS[run.rid];
+  const t = S.gameTime;
+  rollEvents(S, t, hooks.onAlert);
+  // Weather + loads
+  const cityW = R.cities.map(c => weatherAt(c, t, run.events));
+  let idxSum = 0;
+  const loads = R.cities.map((c, i) => { const L = cityLoad(c, R, cityW[i], t); idxSum += L / (c.base * 0.95); return L; });
+  const idx = idxSum / R.cities.length;
+  const price = spotPrice(R, run.rid, t, cityW, idx);
+  run.avgPrice = run.avgPrice * (1 - dtH / 24) + price * (dtH / 24);
+  const hard = 1 - 0.25 * techLvl(S, 'hardening');
+  const surge = boostActive(S, 'surge', realNow);
+  // Per-city serviceable load (line constraints + trips)
+  let demand = 0, constrained = 0, totalLoad = 0;
+  const cityOut = R.cities.map((c, i) => {
+    const cs = run.cities[c.id]; const w = cityW[i];
+    if (!cs.online) return { load: 0, served: 0, cap: 0, strain: 0, w, tripped: false };
+    const cap = lineCap(S, c, cs) * (1 - (surge ? 0 : w.derate * hard));
+    // trip roll
+    if (!surge && w.trip > 0 && cs.trippedUntil < t) {
+      const rng = mulberry(Math.floor(hash(c.id + Math.floor(t / (10 * MIN))) * 1e9));
+      if (rng() < w.trip * hard * dtH * 0.9) { cs.trippedUntil = t + (1 + rng() * 2) * HOUR; hooks.onTrip && hooks.onTrip(c, t); }
+    }
+    const tripped = !surge && cs.trippedUntil > t;
+    const strainRaw = loads[i] / Math.max(1, cap);
+    const served = tripped ? 0 : Math.min(loads[i], cap);
+    totalLoad += loads[i]; demand += served; constrained += loads[i] - served;
+    return { load: loads[i], served, cap, strain: strainRaw, w, tripped };
+  });
+  const loss = lossPct(S);
+  const genNeed = demand / (1 - loss);
+  // Renewables (fleet spread across region)
+  const avgGhi = cityW.reduce((s, w) => s + w.ghi, 0) / cityW.length;
+  const solar = run.units.solar * UNITS.solar.mw * clamp(avgGhi / 1000, 0, 1.05) * 0.92 * (1 + 0.15 * run.upg.trackers);
+  const windOut = cityW.reduce((s, w) => {
+    const v = w.wind * 1.25; // hub height
+    let cf = v < 7 ? 0 : v < 28 ? Math.pow((v - 7) / 21, 2.2) : v < 55 ? 1 : 0;
+    return s + cf;
+  }, 0) / cityW.length * run.units.wind * UNITS.wind.mw * (1 + 0.12 * run.upg.turbines);
+  const renew = solar + windOut;
+  // Hydro inflow
+  const precip = cityW.reduce((s, w) => s + w.precip, 0) / cityW.length;
+  const doy = dayOfYear(t); const melt = Math.max(0, Math.sin((doy - 80) / 365 * 2 * Math.PI)) * 0.5; // spring melt
+  const rc = resCap(S);
+  if (rc > 0) run.reservoir = clamp(run.reservoir + hydroCap(S) * (0.22 + precip * 0.9 + melt) * dtH, 0, rc);
+  // Dispatch
+  const I = interconnectCap(S);
+  const smart = techLvl(S, 'automation') > 0;
+  const bRate = battRate(S) * (boostActive(S, 'battery', realNow) ? 1.25 : 1);
+  const bCap = battCap(S), eff = battEff(S);
+  const resFrac = rc > 0 ? run.reservoir / rc : 0;
+  const waterValue = 6 + R.spotBase * (1.6 - 1.4 * resFrac);
+  const hAvail = Math.min(hydroCap(S), run.reservoir / dtH);
+  const bAvail = Math.min(bRate, run.soc / dtH);
+  const pkCap = run.units.peaker * UNITS.peaker.mw;
+  const m = run.modes;
+  const blocks = [];
+  if (m.hydro !== 'conserve') blocks.push({ k: 'hydro', cap: hAvail, cost: m.hydro === 'max' ? -1 : waterValue, mc: 4 });
+  if (m.battery === 'discharge') blocks.push({ k: 'battery', cap: bAvail, cost: -1, mc: 0 });
+  else if (m.battery === 'auto') blocks.push({ k: 'battery', cap: bAvail, cost: smart ? Math.max(run.avgPrice * 1.18, R.spotBase * 0.9) : 1e9, mc: 0 });
+  if (m.peaker !== 'off') blocks.push({ k: 'peaker', cap: pkCap, cost: m.peaker === 'max' ? -1 : (smart ? R.fuel : 1e9 - 1), mc: R.fuel });
+  blocks.sort((a, b) => a.cost - b.cost);
+  const used = { hydro: 0, battery: 0, peaker: 0 };
+  let net = genNeed - renew; // >0 need more
+  let imp = 0, exp = 0, charge = 0, curtail = 0, shortage = 0;
+  // 1) forced/cheaper-than-market dispatch for own load
+  for (const b of blocks) { if (net <= 0) break; if (b.cost <= price) { const u = Math.min(b.cap, net); used[b.k] += u; b.cap -= u; net -= u; } }
+  // 2) imports
+  if (net > 0) { imp = Math.min(I, net); net -= imp; }
+  // 3) emergency dispatch regardless of price (auto dumb mode / non-smart counted here)
+  for (const b of blocks) { if (net <= 0) break; const u = Math.min(b.cap, net); used[b.k] += u; b.cap -= u; net -= u; }
+  if (net > 0) { shortage = net; net = 0; }
+  // surplus handling
+  let surplus = -Math.min(0, net);
+  const wantCharge = m.battery === 'charge' || (m.battery === 'auto' && (smart ? price < run.avgPrice * 0.85 || price < R.spotBase * 0.55 : true));
+  const room = bCap > 0 ? (bCap - run.soc) / dtH / eff : 0;
+  if (wantCharge && m.battery !== 'discharge' && surplus > 0 && m.battery !== 'hold') { const c = Math.min(bRate, room, surplus); charge += c; surplus -= c; }
+  // export surplus renewables (unless negative prices)
+  const expRoom = () => I - imp - exp;
+  if (surplus > 0) { if (price > 0) { const e = Math.min(surplus, expRoom()); exp += e; surplus -= e; } curtail = surplus; }
+  // extra export from dispatchables cheaper than market (merchant mode)
+  for (const b of blocks) { if (expRoom() <= 0 || imp > 0) break; if (b.cost < price && b.cap > 0 && price > 0) { const e = Math.min(b.cap, expRoom()); used[b.k] += e; b.cap -= e; exp += e; } }
+  // grid charging (buy cheap to fill battery)
+  if (m.battery !== 'hold' && m.battery !== 'discharge' && (m.battery === 'charge' || (smart && m.battery === 'auto' && price < run.avgPrice * 0.8)) && used.battery === 0) {
+    // Charge from power we'd otherwise export first; only buy from the market for the rest.
+    // (Never buy and sell in the same moment: that's a pointless round trip.)
+    const c = Math.min(bRate - charge, Math.max(0, room - charge), Math.max(0, I - imp));
+    if (c > 0) { const fromExp = Math.min(c, exp); exp -= fromExp; charge += c; imp += c - fromExp; }
+  }
+  // apply storage
+  run.soc = clamp(run.soc + charge * eff * dtH - used.battery * dtH, 0, bCap);
+  run.reservoir = clamp(run.reservoir - used.hydro * dtH, 0, rc);
+  // blackout attribution: shortage spread over online cities pro-rata
+  const shortServed = shortage * (1 - loss);
+  const blackoutMW = constrained + shortServed;
+  const servedTotal = demand - shortServed;
+  cityOut.forEach(co => { if (co.load > 0) { const s = demand > 0 ? co.served - shortServed * co.served / demand : 0; co.served = Math.max(0, s); co.pct = co.load > 0 ? co.served / co.load : 1; } else co.pct = 1; });
+  R.cities.forEach((c, i) => { run.cities[c.id].servedPct = cityOut[i].pct; });
+  // Money
+  const repMult = 0.82 + 0.3 * run.rep / 100;
+  const spotMult = (boostActive(S, 'spot2x', realNow) ? 2 : 1) * (1 + 0.04 * techLvl(S, 'trader'));
+  const pca = 0.35 * Math.max(0, price - 2 * R.retail); // power-cost adjustment clause passes part of scarcity pricing to customers
+  const retailRev = servedTotal * (R.retail * repMult + pca) * dtH;
+  const spotRev = exp * price * (price > 0 ? spotMult : 1) * dtH;
+  const impCost = imp * price * dtH;
+  const fuel = (used.peaker * R.fuel + used.hydro * 4) * dtH;
+  const upkeep = Object.keys(UNITS).reduce((s, k) => s + run.units[k] * UNITS[k].upkeep, 0) * dtH;
+  const profit = retailRev + spotRev - impCost - fuel - upkeep;
+  run.cash += profit;
+  if (profit > 0) run.earned += profit;
+  const L = run.ledger; L.expMWh = (L.expMWh || 0) + exp * dtH; L.retail += retailRev; L.spot += spotRev; L.imports += impCost; L.fuel += fuel; L.upkeep += upkeep; L.blackoutMWh += blackoutMW * dtH;
+  // Storm tracking (for milestones)
+  run.events.forEach(ev => {
+    if (t >= ev.start && t < ev.end) { ev.started = true; if (blackoutMW / (totalLoad || 1) > 0.001 && !surge) ev.hadBlackout = true; }
+    if (t >= ev.end && ev.started && !ev.closed) { ev.closed = true; hooks.onStormEnd && hooks.onStormEnd(ev, !ev.hadBlackout); }
+  });
+  // Reputation
+  const onlineLoad = totalLoad || 1;
+  const bf = blackoutMW / onlineLoad;
+  if (bf > 0.001 && !surge) run.rep = clamp(run.rep - bf * 9 * dtH, 0, 100); else run.rep = clamp(run.rep + 0.35 * dtH, 0, 100);
+  // Contracts
+  const lh0 = localHour(R.cities[0], t);
+  run.contracts.forEach(c => {
+    if (c.done || c.failed) return;
+    if (c.kind === 'reliability') { if (run.cities[c.city].servedPct < 0.999) c.failed = true; else c.progress = (t - c.started) / (c.deadline - c.started); }
+    if (c.kind === 'storm') { if (bf > 0.001) c.failed = true; else c.progress = (t - c.started) / Math.max(1, c.deadline - c.started); }
+    if (c.kind === 'peaksale' && price >= c.px) c.progress += exp * dtH / c.target;
+    if (c.kind === 'green') c.progress += renew * dtH / c.target;
+    if (c.kind === 'peakhour') {
+      const day = Math.floor((t + R.cities[0].tz * HOUR) / 864e5);
+      if (lh0 >= 17 && lh0 < 21) { c._acc = c._acc || { day, imp: 0, need: 0 }; if (c._acc.day !== day) c._acc = { day, imp: 0, need: 0 }; c._acc.imp += imp * dtH; c._acc.need += genNeed * dtH; }
+      if (lh0 >= 21 && c._acc && c._acc.day === day && !c._acc.scored) { c._acc.scored = true; if (c._acc.imp / Math.max(1, c._acc.need) <= 0.15) c.progress += 1 / c.target; else { c.progress = 0; } }
+    }
+    if (c.progress >= 1 && !c.failed) { c.done = true; c.progress = 1; run.cash += c.reward; run.earned += c.reward; run.rep = clamp(run.rep + c.rep, 0, 100); hooks.onContract && hooks.onContract(c, true); }
+    else if (t >= c.deadline && !c.done) { if (c.kind === 'reliability' || c.kind === 'storm') { c.done = true; run.cash += c.reward; run.earned += c.reward; run.rep = clamp(run.rep + c.rep, 0, 100); hooks.onContract && hooks.onContract(c, true); } else { c.failed = true; } }
+    if (c.failed && !c.notified) { c.notified = true; run.rep = clamp(run.rep - 2, 0, 100); hooks.onContract && hooks.onContract(c, false); }
+  });
+  run.contracts.forEach(c => { if ((c.done || c.failed) && !c.doneAt) c.doneAt = t; });
+  run.contracts = run.contracts.filter(c => !(c.doneAt && t - c.doneAt > 3 * HOUR));
+  refreshOffers(S, t);
+  // Snapshot
+  const snap = { t, price, retailRate: R.retail * repMult + pca, idx, cityW, cityOut, solar, wind: windOut, renew, hydro: used.hydro, battery: used.battery, peaker: used.peaker, charge, imp, exp, curtail, shortage: blackoutMW, demand: genNeed, totalLoad, profitRate: profit / dtH, I, resFrac, socFrac: bCap ? run.soc / bCap : 0 };
+  run.last = snap;
+  // History every 10 game minutes (averaged)
+  const a = run.histAcc || (run.histAcc = { n: 0, price: 0, load: 0, renew: 0, imp: 0, exp: 0, own: 0, profit: 0 });
+  a.n += dtH; a.price += price * dtH; a.load += totalLoad * dtH; a.renew += renew * dtH; a.imp += imp * dtH; a.exp += exp * dtH; a.own += (used.hydro + used.battery + used.peaker) * dtH; a.profit += profit;
+  if (t - run.lastHist >= 10 * MIN) {
+    run.hist.push({ t, price: a.price / a.n, load: a.load / a.n, renew: a.renew / a.n, imp: a.imp / a.n, exp: a.exp / a.n, own: a.own / a.n, profit: a.profit / a.n });
+    if (run.hist.length > 288) run.hist.shift();
+    run.histAcc = null; run.lastHist = t;
+  }
+  return snap;
+}
+
+// ---------- Prestige ----------
+function prestigeReady(S) {
+  const run = S.run, R = REGIONS[run.rid];
+  const allOnline = R.cities.every(c => run.cities[c.id].online);
+  return { ok: run.earned >= R.goal && allOnline && run.rep >= 75, allOnline, earnedOk: run.earned >= R.goal, repOk: run.rep >= 75 };
+}
+function prestigeCredits(S) { const R = REGIONS[S.run.rid]; return Math.floor(6 * Math.sqrt(S.run.earned / R.goal) * (1 + 0.5 * (R.tier - 1))) + (S.meta.stabilized.includes(S.run.rid) ? 0 : 4); }
+function doPrestige(S, nextRid, now) {
+  const gained = prestigeCredits(S);
+  S.meta.credits += gained;
+  if (!S.meta.stabilized.includes(S.run.rid)) S.meta.stabilized.push(S.run.rid);
+  S.meta.stats.prestiges++;
+  const st = S.meta.stabilized.length;
+  ['desert', 'gulf', 'rockies'].forEach((r, i) => { if (st >= i + 1 && !S.meta.unlocked.includes(r)) S.meta.unlocked.push(r); });
+  S.run = newRun(S.meta, nextRid, now);
+  return gained;
+}
+
+const Engine = { REGIONS, REGION_ORDER, EVENTS, UNITS, TECH, HOUR, MIN, weatherAt, cityLoad, wxIcon, step, newGame, newRun, lineCap, interconnectCap, battCap, battRate, hydroCap, resCap, unitCost, lineUpgCost, interUpgCost, trackerCost, turbineCost, acceptContract, refreshOffers, prestigeReady, prestigeCredits, doPrestige, techLvl, boostActive, localHour, clamp, lossPct };
+return Engine;
+
+})();
+</script>
+<script>
+// ===================== GRIDSTORM UI =====================
+const E = Engine;
+const { REGIONS, EVENTS, UNITS, TECH, HOUR } = E;
+const SAVE_KEY = 'gridstorm_save_v1';
+const SPEEDS = { live: { rate: 1, label: '1×', name: '1× Real-time', msg: '1× real-time pace.' }, fast: { rate: 60, label: '60×', name: '60× Fast', msg: '60× fast: 1 game hour per real minute.' }, turbo: { rate: 120, label: '120×', name: '120× Turbo', msg: '120× turbo: 1 game day every 12 real minutes.' }, day: { rate: 1440, label: '1d/m', name: '1 Day/Min', msg: 'Hyperdrive: 1 game day per real minute.' } };
+const SPEED_ORDER = ['live', 'fast', 'turbo', 'day'];
+const speedRate = () => (SPEEDS[S.clockMode] || SPEEDS.fast).rate;
+const $ = s => document.querySelector(s);
+const main = $('#main');
+let S, tab = 'grid', selCity = null, lastStructKey = '', lastFrame = Date.now(), acc = 0, chartTick = 0;
+
+// ---------- formatting ----------
+function money(v, d) { const s = v < 0 ? '-' : ''; v = Math.abs(v); if (v >= 1e9) return s + '$' + (v / 1e9).toFixed(2) + 'B'; if (v >= 1e6) return s + '$' + (v / 1e6).toFixed(2) + 'M'; if (v >= 1e4) return s + '$' + (v / 1e3).toFixed(d ?? 1) + 'k'; return s + '$' + Math.round(v).toLocaleString(); }
+const mw = v => (Math.abs(v) >= 1000 ? (v / 1000).toFixed(2) + ' GW' : Math.round(v) + ' MW');
+const pct = v => Math.round(v * 100) + '%';
+const deg = v => Math.round(v) + '°';
+function dur(ms) { const h = Math.floor(ms / HOUR), m = Math.floor((ms % HOUR) / 60e3); return h >= 1 ? `${h}h ${m}m` : `${m}m`; }
+function realDur(ms) { const m = Math.ceil(ms / 60e3); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; }
+function cityClock(c, t) { const d = new Date(t + c.tz * HOUR); let h = d.getUTCHours(), m = d.getUTCMinutes(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')}${ap}`; }
+function cityDate(c, t) { return new Date(t + c.tz * HOUR).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
+function priceCol(p, R) { return p < 0 ? 'var(--wind)' : p > R.spotBase * 4 ? 'var(--bad)' : p > R.spotBase * 1.8 ? 'var(--warn)' : 'var(--good)'; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- persistence ----------
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+function load() { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return JSON.parse(raw); } catch (e) { } return null; }
+
+// ---------- toasts / log ----------
+let toastTimer = null;
+function toast(icon, title, text, kind) {
+  const lvl = (S && S.meta && S.meta.toastLevel) || 'important';
+  const important = kind === 'bad' || kind === 'warn' || /Grid Credit|Tutorial complete|stabilized/i.test(title);
+  if (lvl === 'off' || (lvl === 'important' && !important)) return;
+  const box = $('#toasts'); const hud = document.querySelector('.hud');
+  box.style.top = ((hud ? hud.getBoundingClientRect().bottom : 100) + 6) + 'px';
+  const el = document.createElement('div'); el.className = 'toast';
+  el.style.borderLeftColor = kind === 'bad' ? 'var(--bad)' : kind === 'warn' ? 'var(--warn)' : kind === 'good' ? 'var(--good)' : 'var(--accent)';
+  el.innerHTML = `<span class="ti">${icon}</span><div><b>${esc(title)}</b>${esc(text)}</div>`;
+  box.innerHTML = ''; box.appendChild(el); // one at a time: newest replaces the last
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, kind === 'bad' || kind === 'warn' ? 4200 : 2600);
+}
+function logAlert(icon, text, t) { S.log.unshift({ icon, text, t: t ?? S.gameTime }); if (S.log.length > 40) S.log.pop(); S.unread = true; }
+const hooks = {
+  onAlert: a => { const d = EVENTS[a.ev.type]; logAlert(d.icon, a.text, a.t); if (!S._offline) toast(d.icon, 'GridStorm Alert · ' + d.name, a.text, 'warn'); else S._offlineEvents = (S._offlineEvents || 0) + 1; },
+  onTrip: (c, t) => { logAlert('⚡', `Line trip! ${c.name} substation faulted — customers dark until crews restore it.`, t); if (!S._offline) toast('⚡', 'Line Trip', `${c.name} lost its feed. Restoring in 1–3h.`, 'bad'); },
+  onStormEnd: (ev, clean) => { const d = EVENTS[ev.type]; if (clean) { S.meta.stats.cleanStorms = (S.meta.stats.cleanStorms || 0) + 1; logAlert('🛡️', `${d.name} passed with zero blackouts. Nice dispatching.`, ev.end); if (!S._offline) toast('🛡️', 'Storm weathered', `${d.name} passed with zero blackouts.`, 'good'); } },
+  onContract: (c, ok) => { if (ok) S.meta.stats.contracts = (S.meta.stats.contracts || 0) + 1; logAlert(ok ? '✅' : '❌', `${c.title} ${ok ? 'completed: +' + money(c.reward) : 'failed'}.`); if (!S._offline) toast(ok ? '✅' : '❌', 'Contract ' + (ok ? 'complete' : 'failed'), ok ? `${c.title}: +${money(c.reward)}` : c.title, ok ? 'good' : 'bad'); },
+};
+
+// ---------- sim driver ----------
+function advance(gameMs, stepMin) {
+  const dtH = stepMin / 60; const stepMs = stepMin * 60e3;
+  let n = Math.floor(gameMs / stepMs);
+  const realNow = Date.now();
+  while (n-- > 0) { S.gameTime += stepMs; E.step(S, dtH, realNow, hooks); }
+}
+function frame() {
+  const now = Date.now(); let dtReal = Math.min(5000, now - lastFrame); lastFrame = now;
+  if (document.hidden || appPaused) return;
+  S.lastReal = now;
+  if (S.run && !S.paused) {
+    const rate = speedRate();
+    acc += dtReal * rate;
+    const stepMs = 60e3;
+    let steps = Math.floor(acc / stepMs); acc -= steps * stepMs;
+    if (steps > 0) { const rn = Date.now(); while (steps-- > 0) { S.gameTime += stepMs; E.step(S, 1 / 60, rn, hooks); } }
+  }
+  render();
+}
+function offlineCatchup() {
+  if (!S.run || !S.lastReal) return;
+  const away = Date.now() - S.lastReal; S.lastReal = Date.now();
+  if (away < 60e3) return;
+  const rate = speedRate();
+  const cap = rate > 1 ? 24 * HOUR : 12 * HOUR;
+  const gameMs = Math.min(away * rate, cap);
+  const before = { cash: S.run.cash, bo: S.run.ledger.blackoutMWh, rep: S.run.rep };
+  S._offline = true; S._offlineEvents = 0;
+  advance(gameMs, 5);
+  S._offline = false;
+  let gained = S.run.cash - before.cash;
+  const passBonus = S.meta.adFree && gained > 0 ? Math.round(gained * 0.1) : 0;
+  if (passBonus) { S.run.cash += passBonus; S.run.earned += passBonus; gained += passBonus; }
+  S.pendingDouble = gained > 0 ? { amt: gained } : null;
+  const bo = S.run.ledger.blackoutMWh - before.bo;
+  showModal(`<h2>While you were away</h2>
+   <p class="dim small">You were gone ${realDur(away)}. Your dispatchers ran the grid for ${dur(gameMs)} of game time${away * rate > cap ? ' (offline time is capped)' : ''}.</p>
+   <div style="text-align:center;margin:14px 0 10px"><div class="small dim">OFFLINE EARNINGS</div>
+    <div style="font-family:var(--mono);font-size:38px;font-weight:700" class="${gained >= 0 ? 'good' : 'bad'}">${gained >= 0 ? '+' : ''}${money(gained)}</div>
+    ${passBonus ? `<div class="small acc">includes +${money(passBonus)} Grid Pass bonus</div>` : ''}</div>
+   <div class="kv" style="margin:0 0 14px">
+    <span>Blackouts</span><span class="v ${bo > 1 ? 'bad' : 'good'}">${Math.round(bo)} MWh</span>
+    <span>Reputation</span><span class="v">${Math.round(before.rep)} → ${Math.round(S.run.rep)}</span>
+    <span>New weather alerts</span><span class="v">${S._offlineEvents}</span>
+   </div>
+   ${gained > 0 ? `<button class="btn full warnb" data-act="ad" data-k="offline2x" style="font-size:15px;padding:13px">▶ Watch ad · Double to ${money(gained * 2)}</button>
+   <button class="btn ghost full" style="margin-top:8px" data-act="collectOffline">Collect ${money(gained)}</button>`
+   : `<div class="small dim" style="margin-bottom:10px">Your grid lost money while you were gone. Check the alerts feed and shore up supply before the next front.</div><button class="btn full" data-act="collectOffline">Back to the control room</button>`}`, { lock: true });
+}
+
+// ---------- modal ----------
+function showModal(html, opts = {}) { $('#modalRoot').innerHTML = `<div class="modal-bg" ${opts.lock ? '' : 'data-act="closeModalBg"'}><div class="modal">${html}</div></div>`; }
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+
+// ---------- region picker ----------
+function regionPicker(prestige) {
+  const now = S.gameTime;
+  const ids = E.REGION_ORDER.filter(r => S.meta.unlocked.includes(r));
+  const locked = E.REGION_ORDER.filter(r => !S.meta.unlocked.includes(r));
+  const card = rid => {
+    const R = REGIONS[rid]; const c = R.cities[0];
+    const w = E.weatherAt(c, now, []);
+    const stab = S.meta.stabilized.includes(rid);
+    return `<div class="rpick" data-act="${prestige ? 'prestigeTo' : 'startRegion'}" data-r="${rid}">
+      <h4>${E.wxIcon(w)} ${R.name} ${stab ? '<span class="badge g">STABILIZED</span>' : ''} <span class="badge" style="margin-left:auto">Tier ${R.tier}</span></h4>
+      <div class="small" style="margin:5px 0">${R.blurb}</div>
+      <div class="cities">${R.cities.map(x => x.name).join(' · ')} — now ${deg(w.temp)}F in ${c.name}</div>
+      <div class="cities">Retail $${R.retail}/MWh · spot cap $${R.cap.toLocaleString()} · ${R.hydro ? 'hydro ✓' : 'no hydro'}${R.isolated ? ' · islanded grid' : ''}</div>
+    </div>`;
+  };
+  showModal(`<h2>${prestige ? 'Expand to a new grid' : 'Choose your first grid'}</h2>
+    <p class="dim small">${prestige ? `You'll bank <b class="acc">${E.prestigeCredits(S)} Grid Credits</b> and keep all tech. Cash and buildings reset.` : 'Each region runs on real city coordinates, sun angles, local time and climate normals. Pick where you want to keep the lights on.'}</p>
+    ${ids.map(card).join('')}
+    ${locked.length ? `<div class="dim small" style="margin-top:8px">🔒 ${locked.map(r => REGIONS[r].name).join(', ')} unlock as you stabilize regions.</div>` : ''}
+    ${prestige ? '<button class="btn ghost full" style="margin-top:8px" data-act="closeModal">Not yet</button>' : ''}`, { lock: !prestige });
+}
+
+// ---------- rewarded ads (simulated) ----------
+const BOOSTS = {
+  spot2x: { icon: '💰', name: '2× Spot Payout', dur: 2 * HOUR, desc: 'Double every spot-market sale' },
+  surge: { icon: '🛡️', name: 'Surge Protection', dur: 2 * HOUR, desc: 'No line trips, derating or rep loss' },
+  battery: { icon: '🔋', name: '+25% Charge Speed', dur: 2 * HOUR, desc: 'Batteries charge & discharge faster' },
+};
+// Native Android bridge (window.GridStormNative is injected by the app; absent on the web)
+const NATIVE = window.GridStormNative || null;
+// Capacitor app (Google Play build). Web/itch builds stay free; store gates apply only in the app.
+const IS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const CAP = (window.Capacitor && window.Capacitor.Plugins) || {};
+const isTester = () => !!(S && S.meta && S.meta.tester);
+const storeLocked = () => IS_APP && !NATIVE && !isTester(); // real store not wired yet in the app
+function buzz(style) { try { if (IS_APP && CAP.Haptics) CAP.Haptics.impact({ style: style || 'LIGHT' }); } catch (e) { } }
+let adPendingKind = null;
+function adReward(k) {
+  S.meta.stats.adsWatched++;
+  if (k === 'offline2x') { const p = S.pendingDouble; if (p) { S.run.cash += p.amt; S.run.earned += p.amt; S.pendingDouble = null; toast('💰', 'Earnings doubled', `+${money(p.amt)} bonus collected.`, 'good'); } closeModal(); }
+  else if (k === 'bailout') { const amt = Math.min(300e3, Math.max(60e3, -S.run.cash + 40e3)); S.run.cash += amt; S.meta.boosts.bailoutCd = Date.now() + 4 * HOUR; toast('🆘', 'Emergency credit', `Regulators advanced ${money(amt)}. Fix that supply gap!`, 'good'); }
+  else { S.meta.boosts[k] = Date.now() + BOOSTS[k].dur; toast(BOOSTS[k].icon, 'Boost active', `${BOOSTS[k].name} for 2 hours.`, 'good'); }
+  save(); lastStructKey = '';
+}
+// Called by the native app after a rewarded ad closes. ok = the player earned the reward.
+window.GS_onAdResult = (k, ok) => {
+  adPendingKind = null; S.paused = !!callOpen; lastFrame = Date.now();
+  if (ok) adReward(k); else toast('📺', 'No reward', 'The ad was closed early or none was available. Try again in a minute.', 'warn');
+};
+function watchAd(k) {
+  if (k === 'bailout' ? (S.meta.boosts.bailoutCd || 0) > Date.now() : (k !== 'offline2x' && E.boostActive(S, k, Date.now()))) return;
+  if (NATIVE) { if (adPendingKind) return; adPendingKind = k; S.paused = true; try { NATIVE.showRewardedAd(k); } catch (e) { window.GS_onAdResult(k, false); } return; }
+  const root = document.createElement('div'); root.className = 'ad';
+  let n = 5;
+  root.innerHTML = `<div style="font-size:12px;letter-spacing:2px;opacity:.7">REWARDED VIDEO · PROTOTYPE PLACEHOLDER</div><div class="ring"></div><div style="font-size:15px">Your ad network's 30-second video plays here.</div><div style="margin-top:8px;opacity:.7" id="adc">Reward in ${n}s</div>`;
+  document.body.appendChild(root);
+  const iv = setInterval(() => { n--; const el = root.querySelector('#adc'); if (el) el.textContent = `Reward in ${n}s`; if (n <= 0) { clearInterval(iv); root.remove(); adReward(k); } }, 1000);
+}
+
+// ---------- In-app products (Google Play Billing on Android; demo grants on the web) ----------
+const PRODUCTS = {
+  grid_pass_monthly: { type: 'subs', web: '$5.99/mo' },
+  ad_remove_lifetime: { type: 'inapp', web: '$14.99' },
+  storm_starter_bundle: { type: 'consumable', web: '$4.99' },
+  region_desert: { type: 'inapp', web: '$2.99' }, region_gulf: { type: 'inapp', web: '$4.99' }, region_rockies: { type: 'inapp', web: '$7.99' },
+  skin_crt: { type: 'inapp', web: '$2.99' }, skin_night: { type: 'inapp', web: '$1.99' }, skin_blueprint: { type: 'inapp', web: '$3.99' },
+};
+function priceOf(id) { if (NATIVE) { try { const p = NATIVE.getPrice(id); if (p) return p; } catch (e) { } return '…'; } return PRODUCTS[id].web; }
+function grantProduct(id, quiet) {
+  const m = S.meta;
+  if (id === 'grid_pass_monthly' || id === 'ad_remove_lifetime') m.adFree = true;
+  else if (id === 'storm_starter_bundle') { if (S.run) { S.run.units.battery += 2; S.run.upg.interconnect++; S.run.starterClaimed = true; } }
+  else if (id.startsWith('region_')) { const r = id.slice(7); if (!m.unlocked.includes(r)) m.unlocked.push(r); }
+  else if (id.startsWith('skin_')) { const k = id.slice(5); m.ownedSkins = m.ownedSkins || ['ops']; if (!m.ownedSkins.includes(k)) m.ownedSkins.push(k); if (!quiet) { m.skin = k; applySkin(); } }
+  if (!quiet) toast('🛒', 'Purchase complete', 'Thanks for supporting GridStorm!', 'good');
+  lastStructKey = ''; save();
+}
+function buyProduct(id) { if (storeLocked()) { toast('🛒', 'Store opens at launch', 'In-app purchases arrive with the Google Play release.', 'warn'); return; } if (NATIVE) { try { NATIVE.purchase(id); } catch (e) { } } else { grantProduct(id); } }
+// Native callbacks: a new purchase, or the full list of things the player currently owns (sent at launch and after Restore).
+window.GS_onPurchase = id => { if (S) grantProduct(id); };
+window.GS_onEntitlements = json => {
+  if (!S) return; let ids = []; try { ids = JSON.parse(json); } catch (e) { }
+  S.meta.adFree = ids.includes('grid_pass_monthly') || ids.includes('ad_remove_lifetime'); // a lapsed Grid Pass switches off here
+  ids.forEach(id => { if (PRODUCTS[id] && PRODUCTS[id].type === 'inapp') grantProduct(id, true); });
+  lastStructKey = ''; save();
+};
+window.GS_onPricesReady = () => { lastStructKey = ''; };
+// Android back button: close an open, dismissable sheet; otherwise let the app go to the background.
+window.GS_onBack = () => { const bg = document.querySelector('.modal-bg[data-act="closeModalBg"]'); if (bg) { closeModal(); return true; } if (tab !== 'grid') { tab = 'grid'; renderTabs(); lastStructKey = ''; return true; } return false; };
+
+// ---------- Storm-alert notifications while the app is closed ----------
+// Weather is deterministic, so on close we fast-forward a copy of the game to see which alerts will fire,
+// then hand the real-world times to Android to schedule as local notifications.
+function upcomingNotifications() {
+  if (!S.run) return [];
+  const rate = speedRate(); const cap = rate > 1 ? 24 * HOUR : 12 * HOUR;
+  const horizon = Math.min(cap, 48 * HOUR);
+  const C = JSON.parse(JSON.stringify(S)); const out = [];
+  const startT = C.gameTime; const stepMs = 5 * 60e3; const rn = Date.now();
+  for (let g = 0; g < horizon; g += stepMs) { C.gameTime += stepMs; E.step(C, stepMs / HOUR, rn, { onAlert: a => out.push({ delayMs: Math.round((a.t - startT) / rate), title: `${EVENTS[a.ev.type].icon} ${EVENTS[a.ev.type].name} incoming`, body: a.text }) }); }
+  S.run.events.filter(e => e.start > startT && e.start - startT < horizon).forEach(e => out.push({ delayMs: Math.round((e.start - startT) / rate), title: `${EVENTS[e.type].icon} ${EVENTS[e.type].name} is hitting your grid`, body: 'Spot prices are moving. Open GridStorm to reroute power and sell into the spike.' }));
+  out.push({ delayMs: Math.round(cap / rate), title: '⚡ Offline earnings are maxed out', body: 'Your dispatchers have been busy. Collect your earnings (and double them).' });
+  return out.filter(n => n.delayMs > 60e3).sort((a, b) => a.delayMs - b.delayMs).slice(0, 5);
+}
+function nativeScheduleAlerts() { if (!NATIVE || !S || !S.run) return; try { NATIVE.scheduleAlerts(JSON.stringify(upcomingNotifications())); } catch (e) { } }
+// Android lifecycle hooks (called from MainActivity.onPause / onResume)
+let appPaused = false;
+window.GS_onAppPause = () => { if (appPaused) return; appPaused = true; save(); nativeScheduleAlerts(); };
+window.GS_onAppResume = () => { if (!appPaused) return; appPaused = false; lastFrame = Date.now(); nativeCancelAlerts(); offlineCatchup(); };
+function nativeCancelAlerts() { if (NATIVE) try { NATIVE.cancelAlerts(); } catch (e) { } }
+
+// ---------- tabs ----------
+const TABS = [['grid', '🗺️', 'Grid'], ['dispatch', '🎛️', 'Dispatch'], ['build', '🏗️', 'Build'], ['market', '📈', 'Market'], ['tech', '🧬', 'Expand'], ['shop', '🛒', 'Shop']];
+function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, i, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="tab" data-t="${k}"><span class="dot" id="dot-${k}"></span><i>${i}</i>${n}</button>`).join(''); }
+
+// ---------- HUD ----------
+function renderHUD() {
+  const run = S.run; if (!run) return;
+  const R = REGIONS[run.rid], c = R.cities[0], s = run.last;
+  $('#regionChip').textContent = R.short;
+  $('#clk').textContent = cityClock(c, S.gameTime) + ' ' + c.name.split(' ')[0];
+  $('#clkSub').textContent = cityDate(c, S.gameTime);
+  $('#speedBtn').textContent = (SPEEDS[S.clockMode] || SPEEDS.fast).label;
+  $('#sCash').textContent = money(run.cash);
+  if (s) {
+    const r = $('#sRate'); r.textContent = (s.profitRate >= 0 ? '+' : '') + money(s.profitRate, 1); r.style.color = s.profitRate >= 0 ? 'var(--good)' : 'var(--bad)';
+    const p = $('#sSpot'); p.textContent = '$' + Math.round(s.price); p.style.color = priceCol(s.price, R);
+  }
+  const rp = $('#sRep'); rp.textContent = Math.round(run.rep); rp.style.color = run.rep >= 75 ? 'var(--good)' : run.rep >= 45 ? 'var(--warn)' : 'var(--bad)';
+  // ticker
+  const t = S.gameTime; const evs = run.events.filter(e => e.end > t).sort((a, b) => a.start - b.start);
+  const tk = $('#ticker'), tt = $('#tickTxt'), ic = tk.querySelector('.ic');
+  const trips = R.cities.filter(x => run.cities[x.id].online && run.cities[x.id].trippedUntil > t);
+  tk.className = 'ticker';
+  if (trips.length && !E.boostActive(S, 'surge', Date.now())) { tk.classList.add('severe'); ic.textContent = '⚡'; tt.innerHTML = `<b>LINE TRIP</b> — ${trips.map(x => x.name).join(', ')} dark · restore in ${dur(Math.max(...trips.map(x => run.cities[x.id].trippedUntil)) - t)}`; }
+  else if (s && s.shortage > 1) { tk.classList.add('severe'); ic.textContent = '🚨'; tt.innerHTML = `<b>ROLLING BLACKOUTS</b> — ${mw(s.shortage)} unserved. Add supply, interconnect or line capacity!`; }
+  else if (evs.length) {
+    const e = evs[0], d = EVENTS[e.type];
+    ic.textContent = d.icon;
+    if (e.start <= t) { tk.classList.add(d.trip > 0.15 || d.price > 1.2 ? 'severe' : 'active'); tt.innerHTML = `<b>${d.name} ACTIVE</b> — clears in ${dur(e.end - t)}`; }
+    else { tk.classList.add('active'); tt.innerHTML = `<b>${d.name}</b> inbound in ${dur(e.start - t)} · lasts ~${Math.round((e.end - e.start) / HOUR)}h`; }
+  } else { ic.textContent = '📡'; tt.innerHTML = `Clear outlook. Spot avg <b>$${Math.round(run.avgPrice)}</b> · ${R.cities.filter(x => run.cities[x.id].online).length}/3 cities online`; }
+  const dm = document.getElementById('dot-market'); if (dm) dm.classList.toggle('show', !!S.unread && tab !== 'market');
+  const dt = document.getElementById('dot-tech'); if (dt) dt.classList.toggle('show', E.prestigeReady(S).ok);
+}
+
+// ---------- GRID TAB ----------
+function mapLayout(R) {
+  const lats = R.cities.map(c => c.lat), lons = R.cities.map(c => c.lon);
+  const minLa = Math.min(...lats), maxLa = Math.max(...lats), minLo = Math.min(...lons), maxLo = Math.max(...lons);
+  const W = 360, H = 230, pad = 52;
+  const sx = (W - pad * 2) / Math.max(0.5, maxLo - minLo), sy = (H - pad * 2) / Math.max(0.5, maxLa - minLa);
+  const sc = Math.min(sx, sy * 1.25);
+  const cx = (minLo + maxLo) / 2, cy = (minLa + maxLa) / 2;
+  const pos = {}; R.cities.forEach(c => pos[c.id] = [W / 2 + (c.lon - cx) * sc, H / 2 - (c.lat - cy) * sc * 0.85]);
+  // hub at centroid, nudged
+  const hx = R.cities.reduce((s, c) => s + pos[c.id][0], 0) / 3, hy = R.cities.reduce((s, c) => s + pos[c.id][1], 0) / 3;
+  pos.hub = [hx + 8, hy + 22];
+  const corners = [[W - 34, 22], [34, 22], [W - 34, H - 22], [34, H - 22]];
+  let best = corners[0], bd = -1;
+  corners.forEach(k => { const d = Math.min(...Object.values(pos).map(p => Math.hypot(p[0] - k[0], p[1] - k[1]))); if (d > bd) { bd = d; best = k; } });
+  pos.market = best;
+  return { W, H, pos };
+}
+function gridStruct() { const run = S.run; return 'grid|' + run.rid + '|' + Object.values(run.cities).map(c => c.online ? 1 : 0).join('') + '|' + selCity + '|' + (S.seenTips.grid ? 1 : 0) + '|' + (E.techLvl(S, 'forecast')); }
+function renderGrid() {
+  const run = S.run, R = REGIONS[run.rid];
+  if (!selCity) selCity = R.cities[0].id;
+  const { W, H, pos } = mapLayout(R);
+  let svg = `<svg viewBox="0 0 ${W} ${H}">
+   <defs><radialGradient id="hubg"><stop offset="0" stop-color="var(--accent)" stop-opacity=".5"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs>`;
+  for (let i = 0; i < 9; i++) svg += `<line x1="0" y1="${i * 30}" x2="${W}" y2="${i * 30}" stroke="var(--line)" stroke-opacity=".35"/>`;
+  for (let i = 0; i < 13; i++) svg += `<line x1="${i * 30}" y1="0" x2="${i * 30}" y2="${H}" stroke="var(--line)" stroke-opacity=".35"/>`;
+  // market line
+  svg += `<line x1="${pos.hub[0]}" y1="${pos.hub[1]}" x2="${pos.market[0]}" y2="${pos.market[1]}" stroke="var(--imp)" stroke-width="2" stroke-opacity=".35"/>
+          <line id="mkFlow" class="flow" x1="${pos.market[0]}" y1="${pos.market[1]}" x2="${pos.hub[0]}" y2="${pos.hub[1]}" stroke="var(--imp)" stroke-width="3"/>`;
+  R.cities.forEach(c => {
+    const [x, y] = pos[c.id]; const on = run.cities[c.id].online;
+    svg += `<line x1="${pos.hub[0]}" y1="${pos.hub[1]}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="${on ? 5 : 2}" stroke-dasharray="${on ? '' : '3 5'}"/>`;
+    if (on) svg += `<line id="ln-${c.id}" class="flow" x1="${pos.hub[0]}" y1="${pos.hub[1]}" x2="${x}" y2="${y}" stroke="var(--good)" stroke-width="3"/>`;
+  });
+  svg += `<circle cx="${pos.hub[0]}" cy="${pos.hub[1]}" r="30" fill="url(#hubg)"/><rect x="${pos.hub[0] - 13}" y="${pos.hub[1] - 13}" width="26" height="26" rx="6" fill="var(--panel2)" stroke="var(--accent)" stroke-width="2"/><text x="${pos.hub[0]}" y="${pos.hub[1] + 5}" text-anchor="middle" font-size="14">⚡</text>
+    <text class="node-sub" x="${pos.hub[0]}" y="${pos.hub[1] + 27}" text-anchor="middle" id="hubTxt">GEN HUB</text>`;
+  svg += `<rect x="${pos.market[0] - 26}" y="${pos.market[1] - 13}" width="52" height="26" rx="6" fill="var(--panel2)" stroke="var(--imp)"/><text class="node-label" x="${pos.market[0]}" y="${pos.market[1] - 1}" text-anchor="middle">MARKET</text><text class="node-sub" id="mkTxt" x="${pos.market[0]}" y="${pos.market[1] + 9}" text-anchor="middle">—</text>`;
+  R.cities.forEach(c => {
+    const [x, y] = pos[c.id]; const on = run.cities[c.id].online;
+    svg += `<g data-act="selCity" data-c="${c.id}" style="cursor:pointer"><circle id="cn-${c.id}" cx="${x}" cy="${y}" r="${on ? 15 : 11}" fill="var(--panel2)" stroke="${on ? 'var(--accent)' : 'var(--line)'}" stroke-width="${selCity === c.id ? 3 : 1.5}"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${on ? 15 : 12}" id="cw-${c.id}">${on ? '' : '🔒'}</text>
+      <text class="node-label" x="${x}" y="${y - 21}" text-anchor="middle">${c.name}</text>
+      <text class="node-sub" x="${x}" y="${y + 28}" text-anchor="middle" id="cl-${c.id}">${on ? '' : money(c.unlock, 0)}</text></g>`;
+  });
+  svg += '</svg>';
+  const tip = '' && `<div class="card coach"><b>👷 Shift briefing</b><div class="small" style="margin-top:4px">Your customers pay a fixed retail rate. Anything you can't generate gets <b>bought on the spot market</b> through a limited interconnect. Build cheap generation, watch the forecast, and pre-charge storage before fronts hit. Run short and you get <b class="bad">rolling blackouts</b>.</div><button class="btn sm" style="margin-top:8px" data-act="tip" data-k="grid">Got it</button></div>`;
+  const cities = R.cities.map(c => {
+    const cs = run.cities[c.id];
+    if (!cs.online) return `<div class="city locked" data-act="selCity" data-c="${c.id}"><div class="wx" id="cw2-${c.id}">🔒</div><div><div class="nm">${c.name}, ${c.st}</div><div class="meta">Base load ~${c.base} MW · <span id="cm-${c.id}"></span></div></div><button class="btn sm" data-act="unlockCity" data-c="${c.id}" data-cost="${c.unlock}">Connect ${money(c.unlock, 0)}</button></div>`;
+    return `<div class="city ${selCity === c.id ? 'sel' : ''}" id="cc-${c.id}" data-act="selCity" data-c="${c.id}">
+      <div class="wx" id="cw2-${c.id}">☀️</div>
+      <div><div class="nm">${c.name}, ${c.st} <span class="small dim mono" id="ct-${c.id}"></span></div><div class="meta" id="cm-${c.id}"></div></div>
+      <div class="ld"><span id="cld-${c.id}">0</span><div class="small dim" id="csv-${c.id}">served</div></div>
+      <div class="strain"><div class="row small"><span class="dim">Line</span><div class="grow bar"><i id="cs-${c.id}"></i></div><span class="mono small" id="csp-${c.id}">0%</span>
+      <button class="btn sm ghost" data-act="lineUpg" data-c="${c.id}" data-cost="${E.lineUpgCost(c, cs)}">⬆ ${money(E.lineUpgCost(c, cs), 0)}</button></div></div>
+    </div>`;
+  }).join('');
+  const sc = R.cities.find(c => c.id === selCity);
+  main.innerHTML = `${tip}
+   <div class="card" style="padding:8px"><div class="mapwrap">${svg}</div>
+    <div style="margin-top:8px"><div class="row small" style="margin-bottom:4px"><b>Supply mix</b><span class="dim" style="margin-left:auto" id="mixTxt"></span></div>
+    <div class="mix" id="mixBar"></div>
+    <div class="legend"><span style="--c:var(--solar)">Solar</span><span style="--c:var(--wind)">Wind</span><span style="--c:var(--hydro)">Hydro</span><span style="--c:var(--batt)">Battery</span><span style="--c:var(--peak)">Peaker</span><span style="--c:var(--imp)">Import</span><span style="--c:var(--bad)">Unserved</span></div></div></div>
+   <div class="card" id="cityCard"><h3>🏙️ Service Territory <span class="r">tap a city for its forecast</span></h3>${cities}</div>
+   <div class="card" id="fcCard"><h3>📡 Forecast · ${sc.name} <span class="r">${12 + 12 * E.techLvl(S, 'forecast')}h horizon</span></h3><div class="fc" id="fc"></div><div class="small dim" style="margin-top:6px" id="fcNote"></div></div>`;
+  drawForecast();
+}
+function drawForecast() {
+  const run = S.run, R = REGIONS[run.rid]; const c = R.cities.find(x => x.id === selCity); if (!c) return;
+  const hrs = 12 + 12 * E.techLvl(S, 'forecast');
+  const t0 = Math.ceil(S.gameTime / HOUR) * HOUR;
+  let html = '', peak = 0, minT = 999, maxT = -999, evNames = new Set();
+  for (let h = 0; h < hrs; h += (hrs > 24 ? 2 : 1)) {
+    const t = t0 + h * HOUR; const w = E.weatherAt(c, t, run.events); const L = E.cityLoad(c, R, w, t);
+    peak = Math.max(peak, L); minT = Math.min(minT, w.temp); maxT = Math.max(maxT, w.temp);
+    if (w.active && w.active.k > 0.25) evNames.add(EVENTS[w.active.type].name);
+    html += `<div class="h ${w.active && w.active.k > .25 ? 'ev' : ''}"><div class="dim">${cityClock(c, t).replace(':00', '')}</div><b>${E.wxIcon(w)}</b><div class="t">${deg(w.temp)}</div><div class="dim">${Math.round(w.wind)}mph</div><div class="dim">${Math.round(L)}MW</div></div>`;
+  }
+  const fc = document.getElementById('fc'); if (fc) fc.innerHTML = html;
+  const n = document.getElementById('fcNote');
+  if (n) n.innerHTML = `Range ${deg(minT)}–${deg(maxT)}F · forecast peak load <b>${Math.round(peak)} MW</b>${run.cities[c.id].online ? ` vs line limit ${Math.round(E.lineCap(S, c, run.cities[c.id]))} MW` : ''}${evNames.size ? ` · <b class="warn">${[...evNames].join(', ')}</b>` : ''}`;
+}
+function updateGrid() {
+  const run = S.run, R = REGIONS[run.rid], s = run.last; if (!s) return;
+  const t = S.gameTime;
+  R.cities.forEach((c, i) => {
+    const w = s.cityW[i], co = s.cityOut[i], cs = run.cities[c.id];
+    const wi = E.wxIcon(w);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('cw2-' + c.id, cs.online ? wi : '🔒');
+    set('cm-' + c.id, `${deg(w.temp)}F · ${Math.round(w.wind)} mph · ${pct(w.cloud)} cloud`);
+    if (!cs.online) { set('cw-' + c.id, '🔒'); return; }
+    set('cw-' + c.id, wi);
+    set('ct-' + c.id, cityClock(c, t));
+    set('cld-' + c.id, Math.round(co.load) + ' MW');
+    set('cl-' + c.id, `${Math.round(co.load)}MW ${deg(w.temp)}`);
+    const sv = document.getElementById('csv-' + c.id);
+    if (sv) { sv.textContent = co.tripped ? 'TRIPPED' : pct(co.pct) + ' served'; sv.style.color = co.pct < 0.999 ? 'var(--bad)' : 'var(--dim)'; }
+    const st = Math.min(co.strain, 1.5);
+    const col = co.tripped ? 'var(--bad)' : st > 1 ? 'var(--bad)' : st > 0.85 ? 'var(--warn)' : 'var(--good)';
+    const b = document.getElementById('cs-' + c.id); if (b) { b.style.width = Math.min(100, st * 100) + '%'; b.style.background = col; }
+    set('csp-' + c.id, pct(co.strain));
+    const ln = document.getElementById('ln-' + c.id);
+    if (ln) { ln.setAttribute('stroke', col); ln.style.animationDuration = Math.max(0.35, 3.2 - co.served / 120) + 's'; ln.style.opacity = co.tripped ? 0.15 : 1; }
+    const cc = document.getElementById('cc-' + c.id); if (cc) cc.classList.toggle('trip', co.tripped || co.pct < 0.98);
+  });
+  const mk = document.getElementById('mkFlow'); const mt = document.getElementById('mkTxt');
+  if (mk) { const f = s.imp - s.exp; mk.classList.toggle('rev', f < 0); mk.style.opacity = Math.abs(f) < 1 ? 0.1 : 1; mk.style.animationDuration = Math.max(0.35, 3 - Math.abs(f) / 80) + 's'; mk.setAttribute('stroke', f < 0 ? 'var(--good)' : 'var(--imp)'); }
+  if (mt) mt.textContent = s.imp - s.exp > 0.5 ? `▼ buy ${Math.round(s.imp)}` : s.exp > 0.5 ? `▲ sell ${Math.round(s.exp)}` : 'idle';
+  const ht = document.getElementById('hubTxt'); if (ht) ht.textContent = `GEN ${Math.round(s.renew + s.hydro + s.battery + s.peaker)} MW`;
+  // mix
+  const total = Math.max(1, s.demand + s.shortage);
+  const parts = [['--solar', s.solar], ['--wind', s.wind], ['--hydro', s.hydro], ['--batt', s.battery], ['--peak', s.peaker], ['--imp', s.imp - s.charge > 0 ? s.imp : s.imp], ['--bad', s.shortage]];
+  const used = parts.reduce((a, p) => a + p[1], 0) || 1;
+  const mb = document.getElementById('mixBar'); if (mb) mb.innerHTML = parts.map(p => `<i style="width:${p[1] / Math.max(used, total) * 100}%;background:var(${p[0]})"></i>`).join('');
+  const mx = document.getElementById('mixTxt'); if (mx) mx.textContent = `Load ${mw(s.totalLoad)} · Gen ${mw(s.renew + s.hydro + s.battery + s.peaker)}${s.exp > 0.5 ? ' · selling ' + mw(s.exp) : ''}${s.curtail > 0.5 ? ' · curtailing ' + mw(s.curtail) : ''}`;
+  if (chartTick % 20 === 0) drawForecast();
+}
+
+// ---------- DISPATCH TAB ----------
+function dispatchStruct() { const r = S.run; return 'disp|' + (r.cash < 0) + ((S.meta.boosts.bailoutCd || 0) > Date.now()) + JSON.stringify(r.modes) + '|' + r.units.battery + r.units.hydro + r.units.peaker + '|' + E.techLvl(S, 'automation') + Object.keys(BOOSTS).map(k => E.boostActive(S, k, Date.now()) ? 1 : 0).join(''); }
+function seg(name, opts) { const cur = S.run.modes[name]; return `<div class="seg">${opts.map(o => `<button class="${cur === o ? 'on' : ''}" data-act="mode" data-m="${name}" data-v="${o}">${o[0].toUpperCase() + o.slice(1)}</button>`).join('')}</div>`; }
+function renderDispatch() {
+  const run = S.run, R = REGIONS[run.rid]; const smart = E.techLvl(S, 'automation') > 0; const now = Date.now();
+  main.innerHTML = `
+  <div class="card" id="boostCard"><h3>⚡ Boosters <span class="r">optional rewarded ads</span></h3>${run.cash < 0 ? `<button class="btn full warnb" style="margin-bottom:8px" data-act="ad" data-k="bailout" ${(S.meta.boosts.bailoutCd || 0) > now ? 'disabled' : ''}>🆘 In debt — watch an ad for emergency credit${(S.meta.boosts.bailoutCd || 0) > now ? ' (cooldown)' : ''}</button>` : ''}<div class="boosts">${Object.entries(BOOSTS).map(([k, b]) => { const on = E.boostActive(S, k, now); return `<button class="boost ${on ? 'on' : ''}" data-act="ad" data-k="${k}"><b>${b.icon}</b>${b.name}<br><span class="tag" id="bt-${k}">${on ? 'ACTIVE' : '▶ WATCH'}</span></button>`; }).join('')}</div></div>
+  <div class="card"><h3>🔋 Storage</h3><div class="gauge">
+    <div><div class="small dim">Battery ${run.units.battery ? `· ${E.battCap(S)} MWh` : ''}</div><div class="tank"><i id="socT" style="background:var(--batt)"></i><span id="socV">${run.units.battery ? '0%' : '—'}</span></div><div class="small mono" id="socF">${run.units.battery ? '' : 'Build batteries'}</div></div>
+    <div><div class="small dim">Reservoir ${R.hydro ? `· ${Math.round(E.resCap(S))} MWh` : ''}</div><div class="tank"><i id="resT" style="background:var(--hydro)"></i><span id="resV">${R.hydro ? '0%' : '—'}</span></div><div class="small mono" id="resF">${R.hydro ? '' : 'No hydro in region'}</div></div>
+  </div></div>
+  <div class="card" id="ordersCard"><h3>🎛️ Dispatch Orders <span class="r">${smart ? '<span class="good">🤖 Smart auto</span>' : 'basic auto'}</span></h3>
+    ${run.units.battery ? `<div class="small dim" style="margin:2px 0 5px">Batteries (${E.battRate(S) | 0} MW)</div>${seg('battery', ['auto', 'charge', 'hold', 'discharge'])}` : ''}
+    <div class="small dim" style="margin:10px 0 5px">Gas peakers (${run.units.peaker * 40} MW · fuel $${R.fuel}/MWh)</div>${seg('peaker', ['off', 'auto', 'max'])}
+    ${run.units.hydro ? `<div class="small dim" style="margin:10px 0 5px">Hydro release (${E.hydroCap(S) | 0} MW)</div>${seg('hydro', ['conserve', 'auto', 'max'])}` : ''}
+    <div class="small dim" style="margin-top:10px">${smart ? 'Smart auto arbitrages the spot market: buys cheap, sells spikes, values water by reservoir level.' : '<b>Basic auto</b> only fires storage and peakers when imports can\'t cover load. Go manual to play the market — or research <b>Grid Automation</b> in Expand.'}</div>
+  </div>
+  <div class="card"><h3>🔀 Live Flows</h3><div class="flows" id="flows"></div></div>
+  <div class="card"><h3>📊 Last 24h <span class="r"><span style="color:var(--accent2)">━</span> spot $ &nbsp;<span style="color:var(--accent)">━</span> load &nbsp;<span style="color:var(--wind)">▆</span> renewables</span></h3><canvas id="chart24" height="150"></canvas></div>`;
+  drawChart();
+}
+function updateDispatch() {
+  const run = S.run, s = run.last; if (!s) return; const R = REGIONS[run.rid]; const now = Date.now();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  if (run.units.battery) { const f = s.socFrac; document.getElementById('socT').style.height = f * 100 + '%'; set('socV', pct(f)); set('socF', s.charge > 0.5 ? `▲ charging ${Math.round(s.charge)} MW` : s.battery > 0.5 ? `▼ discharging ${Math.round(s.battery)} MW` : 'idle'); }
+  if (R.hydro && E.resCap(S)) { document.getElementById('resT').style.height = s.resFrac * 100 + '%'; set('resV', pct(s.resFrac)); set('resF', s.hydro > 0.5 ? `▼ releasing ${Math.round(s.hydro)} MW` : 'holding water'); }
+  Object.keys(BOOSTS).forEach(k => { if (k === 'bailout') return; const on = E.boostActive(S, k, now); set('bt-' + k, on ? realDur(S.meta.boosts[k] - now) : '▶ WATCH'); });
+  const rows = [['☀️ Solar', s.solar, 'var(--solar)'], ['🌬️ Wind', s.wind, 'var(--wind)'], ['💧 Hydro', s.hydro, 'var(--hydro)'], ['🔋 Battery out', s.battery, 'var(--batt)'], ['🔋 Battery in', -s.charge, 'var(--batt)'], ['🔥 Peakers', s.peaker, 'var(--peak)'], ['🔌 Imports', s.imp, 'var(--imp)'], ['💸 Exports', -s.exp, 'var(--good)'], ['✂️ Curtailed', -s.curtail, 'var(--dim)'], ['🏙️ Customer load', -s.totalLoad, 'var(--text)'], ['🚨 Unserved', s.shortage, 'var(--bad)']];
+  const fl = document.getElementById('flows'); if (fl) fl.innerHTML = rows.filter(r => Math.abs(r[1]) > 0.4 || r[0].includes('load')).map(r => `<span>${r[0]}</span><span class="v" style="color:${r[2]}">${r[1] > 0 ? '+' : ''}${Math.round(r[1])} MW</span>`).join('') + `<span class="dim">Interconnect limit</span><span class="v dim">${Math.round(s.I)} MW</span>`;
+  if (chartTick % 8 === 0) drawChart();
+}
+function drawChart() {
+  const cv = document.getElementById('chart24'); if (!cv) return;
+  const run = S.run; const h = run.hist.slice(-144); const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = 150; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+  g.clearRect(0, 0, W, H);
+  if (h.length < 2) { g.fillStyle = css('--dim'); g.font = '12px Inter'; g.fillText('Collecting telemetry…', 10, 70); return; }
+  const maxL = Math.max(...h.map(x => Math.max(x.load, x.renew))) * 1.1, maxP = Math.max(60, ...h.map(x => x.price)) * 1.1, minP = Math.min(0, ...h.map(x => x.price));
+  const X = i => i / (144 - 1) * (W - 34) + 30;
+  g.strokeStyle = css('--line'); g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(30, 8 + i * 44); g.lineTo(W, 8 + i * 44); g.stroke(); }
+  g.fillStyle = css('--wind'); g.globalAlpha = 0.35;
+  h.forEach((x, i) => { const bh = x.renew / maxL * (H - 16); g.fillRect(X(i), H - 8 - bh, Math.max(1, (W - 34) / 144), bh); });
+  g.globalAlpha = 1;
+  const line = (key, max, min, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); h.forEach((x, i) => { const y = H - 8 - (x[key] - min) / (max - min) * (H - 16); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke(); };
+  line('load', maxL, 0, css('--accent')); line('price', maxP, minP, css('--accent2'));
+  g.fillStyle = css('--accent2'); g.font = '10px JetBrains Mono'; g.fillText('$' + Math.round(maxP / 1.1), 0, 14); g.fillText('$' + Math.round(minP), 0, H - 8);
+}
+
+// ---------- BUILD TAB ----------
+function buildStruct() { const r = S.run; return 'build|' + JSON.stringify(r.units) + JSON.stringify(r.upg); }
+function renderBuild() {
+  const run = S.run, R = REGIONS[run.rid];
+  const units = Object.entries(UNITS).filter(([k]) => k !== 'hydro' || R.hydro).map(([k, u]) => {
+    const cost = E.unitCost(S, k);
+    const cap = k === 'battery' ? `${u.mw} MW / ${u.mwh} MWh` : k === 'hydro' ? `${Math.round(u.mw * (R.hydroScale || 1))} MW` : `${u.mw} MW`;
+    return `<div class="unit"><div class="ic">${u.icon}</div><div><div class="nm">${u.name} <span class="ct">×${run.units[k]}</span></div><div class="small dim">${u.desc}</div><div class="small mono dim">${cap} · upkeep $${u.upkeep}/h</div></div><button class="btn sm" data-act="buy" data-k="${k}" data-cost="${cost}">${money(cost, 0)}</button></div>`;
+  }).join('');
+  const ic = E.interUpgCost(S), tr = E.trackerCost(S), tu = E.turbineCost(S);
+  main.innerHTML = `
+   <div class="card"><h3>🏗️ Generation & Storage <span class="r">costs rise 16% per unit</span></h3>${units}</div>
+   <div class="card"><h3>🗼 Grid Upgrades</h3>
+    <div class="unit"><div class="ic">🔌</div><div><div class="nm">Interconnect Tie <span class="ct">Lv ${run.upg.interconnect}</span></div><div class="small dim">${Math.round(E.interconnectCap(S))} MW to the wholesale market. +45% per level — buy more in shortages, sell more into spikes.</div></div><button class="btn sm" data-act="upg" data-k="interconnect" data-cost="${ic}">${money(ic, 0)}</button></div>
+    <div class="unit"><div class="ic">🛰️</div><div><div class="nm">Single-Axis Trackers <span class="ct">Lv ${run.upg.trackers}</span></div><div class="small dim">+15% output on every solar farm per level.</div></div><button class="btn sm" data-act="upg" data-k="trackers" data-cost="${tr}">${money(tr, 0)}</button></div>
+    <div class="unit"><div class="ic">🌀</div><div><div class="nm">Taller Turbine Retrofit <span class="ct">Lv ${run.upg.turbines}</span></div><div class="small dim">+12% output on every wind farm per level.</div></div><button class="btn sm" data-act="upg" data-k="turbines" data-cost="${tu}">${money(tu, 0)}</button></div>
+    <div class="small dim">Substation (line) upgrades are on each city card in the Grid tab.</div>
+   </div>`;
+}
+
+// ---------- MARKET TAB ----------
+function marketStruct() { const r = S.run; return 'mkt|' + r.offers.map(o => o.id).join(',') + '|' + r.contracts.map(c => c.id + (c.done ? 'd' : '') + (c.failed ? 'f' : '')).join(',') + '|' + S.log.length + (S.log[0]?.t || ''); }
+function renderMarket() {
+  S.unread = false;
+  const run = S.run, R = REGIONS[run.rid], t = S.gameTime;
+  const contract = c => `<div class="contract ${c.done ? 'done' : c.failed ? 'fail' : ''}"><div class="row"><b class="grow">${esc(c.title)}</b><span class="rw">+${money(c.reward, 0)}</span></div><div class="small dim" style="margin:3px 0 6px">${esc(c.desc)}</div>
+     <div class="row small"><div class="grow bar"><i id="cp-${c.id}" style="width:${Math.min(100, c.progress * 100)}%;background:${c.failed ? 'var(--bad)' : 'var(--good)'}"></i></div><span class="mono" id="cpt-${c.id}">${c.done ? 'DONE' : c.failed ? 'FAILED' : dur(c.deadline - t)}</span></div></div>`;
+  const offer = o => `<div class="contract"><div class="row"><b class="grow">${esc(o.title)}</b><span class="rw">+${money(o.reward, 0)}</span></div><div class="small dim" style="margin:3px 0 6px">${esc(o.desc)} <span class="badge">+${o.rep} rep</span></div><button class="btn sm ${run.contracts.filter(c => !c.done && !c.failed).length >= 3 ? 'dis' : ''}" data-act="accept" data-id="${o.id}">Accept contract</button></div>`;
+  const L = run.ledger;
+  main.innerHTML = `
+   <div class="card"><h3>💹 Spot Market <span class="r">${R.short} · cap $${R.cap.toLocaleString()}</span></h3>
+    <div class="row"><div style="font-family:var(--mono);font-size:34px;font-weight:700" id="mPrice">$0</div><div class="small dim grow" style="text-align:right">24h avg <b id="mAvg">$0</b><br>retail rate <b id="mRet">$0</b></div></div>
+    <div class="small dim" style="margin-top:4px" id="mHint"></div>
+    <canvas id="pchart" height="70" style="margin-top:8px"></canvas></div>
+   <div class="card"><h3>📜 Active Contracts <span class="r">${run.contracts.filter(c => !c.done && !c.failed).length}/3</span></h3>${run.contracts.length ? run.contracts.map(contract).join('') : '<div class="small dim">No active contracts. Grab one below — 24h reliability deals pay big.</div>'}</div>
+   <div class="card" id="offersCard"><h3>📨 Offers <span class="r" id="offRef"></span></h3>${run.offers.map(offer).join('')}</div>
+   <div class="card"><h3>🧾 Run P&L</h3><div class="kv">
+     <span>Retail revenue</span><span class="v good" id="lRet"></span><span>Spot sales</span><span class="v good" id="lSpot"></span>
+     <span>Spot purchases</span><span class="v bad" id="lImp"></span><span>Fuel & water</span><span class="v bad" id="lFuel"></span>
+     <span>Upkeep</span><span class="v bad" id="lUp"></span><span>Unserved energy</span><span class="v" id="lBo"></span></div></div>
+   <div class="card"><h3>🔔 Alerts <span class="r">push-notification feed</span></h3>${S.log.length ? S.log.slice(0, 15).map(a => `<div class="alert-item"><span class="ti">${a.icon}</span><div><div>${esc(a.text)}</div><div class="small dim mono">${cityClock(R.cities[0], a.t)} ${cityDate(R.cities[0], a.t)}</div></div></div>`).join('') : '<div class="small dim">Quiet so far.</div>'}</div>`;
+}
+function updateMarket() {
+  const run = S.run, R = REGIONS[run.rid], s = run.last, t = S.gameTime; if (!s) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const p = document.getElementById('mPrice'); if (p) { p.textContent = '$' + Math.round(s.price); p.style.color = priceCol(s.price, R); }
+  set('mAvg', '$' + Math.round(run.avgPrice)); set('mRet', '$' + Math.round(s.retailRate));
+  const hint = document.getElementById('mHint');
+  if (hint) hint.textContent = s.price < 0 ? 'Negative prices: the market pays you to take power. Charge everything.' : s.price > R.spotBase * 4 ? 'SCARCITY PRICING — every MW you can sell is gold. Discharge, run peakers.' : s.price > run.avgPrice * 1.25 ? 'Prices running hot. Good time to discharge storage.' : s.price < run.avgPrice * 0.8 ? 'Cheap power. Good time to charge batteries.' : 'Normal trading.';
+  set('offRef', 'new offers in ' + dur(Math.max(0, run.nextContractRefresh - t)));
+  run.contracts.forEach(c => { const b = document.getElementById('cp-' + c.id); if (b) b.style.width = Math.min(100, c.progress * 100) + '%'; set('cpt-' + c.id, c.done ? 'DONE' : c.failed ? 'FAILED' : dur(Math.max(0, c.deadline - t))); });
+  const L = run.ledger; set('lRet', money(L.retail)); set('lSpot', money(L.spot)); set('lImp', '-' + money(L.imports)); set('lFuel', '-' + money(L.fuel)); set('lUp', '-' + money(L.upkeep)); set('lBo', Math.round(L.blackoutMWh) + ' MWh');
+  if (chartTick % 8 === 0) {
+    const cv = document.getElementById('pchart'); if (!cv) return; const h = run.hist.slice(-144); const dpr = devicePixelRatio || 1; const W = cv.clientWidth, H = 70; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    if (h.length < 2) return; const mx0 = Math.max(...h.map(x => x.price)), mn0 = Math.min(...h.map(x => x.price)); const mx = mx0 + (mx0 - mn0) * 0.1 + 1, mn = mn0 - (mx0 - mn0) * 0.1 - 1;
+    g.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent2'); g.lineWidth = 2; g.beginPath();
+    h.forEach((x, i) => { const X = i / 143 * W, Y = H - 4 - (x.price - mn) / (mx - mn) * (H - 8); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+  }
+}
+
+// ---------- EXPAND / TECH TAB ----------
+function techStruct() { return 'tech|' + Object.keys(S.meta.ach || {}).length + '|' + S.meta.credits + JSON.stringify(S.meta.tech) + '|' + JSON.stringify(E.prestigeReady(S)) + S.meta.unlocked.length; }
+function renderTech() {
+  const run = S.run, R = REGIONS[run.rid], pr = E.prestigeReady(S);
+  const techs = Object.entries(TECH).map(([k, d]) => {
+    const l = E.techLvl(S, k), maxed = l >= d.max, cost = maxed ? 0 : d.cost(l);
+    return `<div class="tech"><div class="ic">${d.icon}</div><div><b>${d.name}</b><span class="pips">${Array.from({ length: d.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span><div class="small dim">${d.desc}</div></div>${maxed ? '<span class="badge g">MAX</span>' : `<button class="btn sm ${S.meta.credits >= cost ? '' : 'dis'}" data-act="tech" data-k="${k}">${cost} GC</button>`}</div>`;
+  }).join('');
+  main.innerHTML = `
+   <div class="card" id="stabCard"><h3>🧭 Stabilize ${R.name}</h3>
+    <div class="small" style="margin-bottom:6px">Hit the revenue milestone with every city online and reputation ≥ 75 to stabilize this grid, bank <b class="acc">Grid Credits</b>, and expand to a tougher region.</div>
+    <div class="row small"><span>${pr.earnedOk ? '✅' : '⬜'} Run earnings</span><span class="grow"></span><span class="mono" id="pEarn"></span></div><div class="bar" style="margin:4px 0 8px"><i id="pBar"></i></div>
+    <div class="small">${pr.allOnline ? '✅' : '⬜'} All 3 cities connected &nbsp; ${pr.repOk ? '✅' : '⬜'} Reputation ≥ 75</div>
+    <button class="btn full ${pr.ok ? 'warnb' : 'dis'}" style="margin-top:10px" data-act="prestige">${pr.ok ? `⚡ Stabilize & Expand (+${E.prestigeCredits(S)} GC)` : 'Stabilize & Expand'}</button></div>
+   <div class="card" id="techCard"><h3>🧬 Permanent Tech <span class="r"><b class="acc mono">${S.meta.credits} GC</b> available</span></h3>${techs}</div>
+   <div class="card"><h3>🏅 Milestones <span class="r">one-time GC rewards</span></h3>${MILESTONES.map(m => { const got = (S.meta.ach || {})[m.id]; return `<div class="row small" style="padding:6px 0;border-bottom:1px solid var(--line);${got ? '' : 'opacity:.75'}"><span style="font-size:18px">${got ? '✅' : m.icon}</span><div class="grow"><b>${m.name}</b><div class="dim">${m.desc}</div></div><span class="badge ${got ? 'g' : ''}">+${m.gc} GC</span></div>`; }).join('')}
+    <div class="small dim" style="margin-top:8px">📞 <b>Dispatch Calls</b> also pop up every half-day or so of game time. Correct calls on live situations pay +1 GC; three quiz answers in a row pay +1 GC.</div></div>
+   <div class="card"><h3>🌎 Regions</h3>${E.REGION_ORDER.map(r => `<div class="row small" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="grow">${REGIONS[r].name}</span>${S.meta.stabilized.includes(r) ? '<span class="badge g">STABILIZED</span>' : r === run.rid ? '<span class="badge" style="color:var(--accent);border-color:var(--accent)">ACTIVE</span>' : S.meta.unlocked.includes(r) ? '<span class="badge">OPEN</span>' : `<span class="badge">🔒 Tier ${REGIONS[r].tier}</span>`}</div>`).join('')}
+   <div class="small dim" style="margin-top:6px">Stabilize 1 / 2 / 3 regions to open Desert Southwest, Gulf Coast and Rocky Mountain.</div></div>`;
+}
+function updateTech() { const run = S.run, R = REGIONS[run.rid]; const el = document.getElementById('pEarn'); if (el) el.textContent = money(run.earned) + ' / ' + money(R.goal); const b = document.getElementById('pBar'); if (b) b.style.width = Math.min(100, run.earned / R.goal * 100) + '%'; }
+
+// ---------- SHOP TAB ----------
+const SKINS = {
+  ops: { name: 'Grid Ops', desc: 'Default control room', price: 'Free', bg: 'linear-gradient(135deg,#0a111f,#16233d)', fg: '#2ee6d6' },
+  crt: { name: 'Retro CRT Dispatch', desc: 'Green phosphor, scanlines', price: '$2.99', bg: 'linear-gradient(135deg,#020902,#082008)', fg: '#39ff6a' },
+  night: { name: 'Night-Shift Telemetry', desc: 'Low-light red & amber', price: '$1.99', bg: 'linear-gradient(135deg,#0c0405,#241012)', fg: '#ff5a36' },
+  blueprint: { name: 'Blueprint Schematic', desc: 'Drafting-table blue', price: '$3.99', bg: 'repeating-linear-gradient(0deg,#0d4785 0 10px,#0f4c8c 10px 11px)', fg: '#fff' },
+};
+function shopStruct() { return 'shop|' + isTester() + (S.meta.ownedSkins || []).join() + (S.meta.toastLevel || '') + S.meta.skin + S.meta.adFree + S.clockMode + (S.run.starterClaimed ? 1 : 0) + S.meta.unlocked.length; }
+function renderShop() {
+  const m = S.meta; m.ownedSkins = m.ownedSkins || ['ops'];
+  const sku = (ic, nm, desc, label, id, owned) => `<div class="shopi"><div class="ic">${ic}</div><div><b>${nm}</b><div class="small dim">${desc}</div></div><button class="btn sm ${owned || storeLocked() ? 'dis' : ''}" data-act="buyProduct" data-id="${id}">${owned ? label : priceOf(id)}</button></div>`;
+  const locked = ['desert', 'gulf', 'rockies'].filter(r => !m.unlocked.includes(r));
+  const skinOwned = k => k === 'ops' || (!NATIVE && !IS_APP) || isTester() || m.ownedSkins.includes(k);
+  main.innerHTML = `
+  ${NATIVE ? '' : storeLocked() ? '<div class="card coach small"><b>🛒 Store opens at launch.</b> Passes, packs and skins arrive with the Google Play release. Prices below are planned.</div>' : `<div class="card coach small"><b>🧪 ${isTester() ? 'Tester mode.' : 'Prototype storefront.'}</b> Nothing here charges money; buttons grant the item so you can playtest it.</div>`}
+  <div class="card"><h3>🎫 Passes</h3>
+   ${sku('🎟️', 'Grid Pass', 'Removes forced ads, keeps optional rewarded boosts, +10% offline earnings. Monthly subscription.', 'Active ✓', 'grid_pass_monthly', m.adFree)}
+   ${sku('🚫', 'Lifetime Ad-Remove', 'One-time purchase. No forced ads ever.', 'Owned ✓', 'ad_remove_lifetime', m.adFree)}</div>
+  <div class="card"><h3>📦 Packs</h3>
+   ${sku('⛈️', 'Storm-Ready Starter Bundle', '+2 battery banks and +1 interconnect level in your current region. Once per run.', 'Claimed ✓', 'storm_starter_bundle', S.run.starterClaimed)}
+   ${locked.map(r => sku('🗺️', REGIONS[r].name + ' Early Access', REGIONS[r].blurb, 'Owned ✓', 'region_' + r, false)).join('') || '<div class="small dim">All regions unlocked.</div>'}</div>
+  <div class="card"><h3>🎨 Control-Room Skins <span class="r">cosmetic only</span></h3><div class="skinprev">${Object.entries(SKINS).map(([k, s]) => `<button class="${m.skin === k ? 'on' : ''}" style="background:${s.bg};color:${s.fg}" data-act="${skinOwned(k) ? 'skin' : 'buyProduct'}" data-k="${k}" data-id="skin_${k}">${s.name}<small>${s.desc}</small><small>${m.skin === k ? 'Equipped' : skinOwned(k) ? (k === 'ops' || NATIVE ? 'Owned · tap to equip' : s.price) : priceOf('skin_' + k)}</small></button>`).join('')}</div></div>
+  ${NATIVE ? '<div class="card"><button class="btn ghost full" data-act="restore">Restore purchases</button></div>' : ''}
+  <div class="card"><h3>⚙️ Settings</h3>
+   <div class="small dim" style="margin-bottom:5px">Game clock</div>
+   <div class="seg">${SPEED_ORDER.map(k => `<button class="${S.clockMode === k ? 'on' : ''}" data-act="clock" data-v="${k}">${SPEEDS[k].name}</button>`).join('')}</div>
+   <div class="small dim" style="margin:6px 0 12px">Fast runs one game hour per real minute, Turbo two, and Day/Min a full day. Real-time is the intended live-ops pace: check in a few times a day.</div>
+   <div class="small dim" style="margin-bottom:5px">Pop-up banners</div>
+   <div class="seg">${[['all', 'All'], ['important', 'Important only'], ['off', 'Off']].map(([k, n]) => `<button class="${(S.meta.toastLevel || 'important') === k ? 'on' : ''}" data-act="toastLvl" data-v="${k}">${n}</button>`).join('')}</div>
+   <div class="small dim" style="margin:6px 0 12px">Important = storm alerts, line trips, failed contracts and Grid Credits. Everything still lands in the Market tab's alert feed.</div>
+   <div class="small"><b>Weather data:</b> <span class="dim">Simulated from each city's real coordinates, sun position, local time, and climate normals, with forecastable fronts. A production build swaps in a cached live forecast feed (see notes) — this preview can't reach outside APIs.</span></div>
+   <div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" data-act="tutReplay">Replay tutorial</button><button class="btn sm ghost" data-act="exportSave">Copy save code</button><button class="btn sm ghost" data-act="importSave">Import save</button><button class="btn sm ghost" style="color:var(--bad);border-color:var(--bad)" data-act="reset">Reset</button></div>
+   <div id="saveArea"></div></div>`;
+}
+
+
+// ---------- TUTORIAL ----------
+const onlineCount = () => Object.values(S.run.cities).filter(c => c.online).length;
+const anchor = () => REGIONS[S.run.rid].cities[0].name;
+const TUT = [
+  { title: 'Welcome to the control room', text: () => `You run the power grid for <b>${anchor()}</b>. Customers pay you a fixed retail rate for every megawatt-hour you deliver. Up top: your <b>cash</b>, <b>net profit per hour</b>, the live <b>spot price</b>, and <b>reputation</b>.`, hl: () => '.stats', next: true },
+  { title: 'Read the map', text: () => `Power flows from your <b>Gen Hub</b> ⚡ to each city. Anything you can't generate is bought from the <b>Market</b> through a limited interconnect. Right now you're mostly buying, which eats your margin.`, tab: 'grid', hl: () => '.mapwrap', next: true },
+  { title: 'Build a wind farm', text: () => `Generating your own power is far cheaper than buying it. Open <b>Build</b> and buy a <b>Wind Farm</b>. It spins whenever there's 7+ mph of wind, day or night.`, tab: 'build', hl: () => '[data-act="buy"][data-k="wind"]', done: () => S.run.units.wind >= 1, reward: 5000 },
+  { title: 'Add solar', text: () => `Now buy a <b>Solar Farm</b>. It follows the real sun angle for ${anchor()}: strong at midday, zero at night, weak under clouds.`, tab: 'build', hl: () => '[data-act="buy"][data-k="solar"]', done: () => S.run.units.solar >= 1, reward: 5000 },
+  { title: 'Store it for later', text: () => `Buy a <b>Battery Bank</b>. Batteries soak up cheap or surplus power and release it when prices spike or demand peaks in the evening.`, tab: 'build', hl: () => '[data-act="buy"][data-k="battery"]', done: () => S.run.units.battery >= 1, reward: 6000 },
+  { title: 'Give dispatch orders', text: () => `Open <b>Dispatch</b> and set Batteries to <b>Charge</b>. Basic Auto only fires storage in emergencies; manual orders let you play the market. Charge when power is cheap, Discharge into price spikes.`, tab: 'dispatch', hl: () => '[data-act="mode"][data-m="battery"][data-v="charge"]', done: () => S.run.modes.battery === 'charge', reward: 3000 },
+  { title: 'Boosters', text: () => `These optional boosts play a short rewarded ad: 2× spot payouts, storm surge protection, or faster batteries. Use them before big weather. (Your battery stays on Charge; flip it back to Auto anytime.)`, tab: 'dispatch', hl: () => '#boostCard', next: true },
+  { title: 'Watch the weather', text: () => `This is the forecast for ${anchor()}: temperature, wind and expected load by hour. Cold snaps and heat waves drive demand up; calm, cloudy days kill renewables. Plan around it.`, tab: 'grid', hl: () => '#fcCard', next: true },
+  { title: 'Storm alerts', text: () => `This ticker warns you when a front is coming, usually 6–20 game hours ahead. When one is inbound: charge batteries, check line strain, and line up backup power. Alerts also land in the Market tab's feed.`, hl: () => '#ticker', next: true },
+  { title: 'Sign a contract', text: () => `Open <b>Market</b> and accept any contract. They pay big lump sums for keeping a city lit for 24h, selling into peaks, or delivering renewable power.`, tab: 'market', hl: () => '#offersCard [data-act="accept"]', done: () => S.run.contracts.length >= 1, reward: 4000 },
+  { title: 'Grow your territory', text: () => `Connect your <b>second city</b> from the Grid tab when you can afford it. More cities = more revenue, but their load must be covered. Watch each city's <b>Line</b> bar and upgrade substations before they hit 100%.`, tab: 'grid', hl: () => '#cityCard [data-act="unlockCity"]', done: () => onlineCount() >= 2, reward: 20000, long: true },
+  { title: 'Expand & research', text: () => `Hit this region's revenue goal with all 3 cities online and reputation ≥ 75, then <b>Stabilize & Expand</b>. You earn <b>Grid Credits</b> for permanent tech. Grab <b>Grid Automation</b> first: it makes Auto trade for you, even while you're offline.`, tab: 'tech', hl: () => '#stabCard', next: true, last: true },
+];
+let tutScrolled = -1, tutEl = null;
+function tutActive() { return S.tut && !S.tut.done && S.run; }
+function tutAdvance() {
+  const st = TUT[S.tut.step];
+  if (st.reward) { S.run.cash += st.reward; toast('🎓', 'Tutorial step complete', `${st.title}: +${money(st.reward)}`, 'good'); }
+  S.tut.step++;
+  if (S.tut.step >= TUT.length) { S.tut.done = true; toast('🎓', 'Tutorial complete', 'The grid is yours, dispatcher. Replay it anytime from Shop → Settings.', 'good'); }
+  tutScrolled = -1; save(); renderTut();
+}
+function renderTut() {
+  if (!tutEl) { tutEl = document.createElement('div'); tutEl.id = 'tut'; document.getElementById('app').appendChild(tutEl); }
+  document.querySelectorAll('.tut-hl').forEach(e => e.classList.remove('tut-hl'));
+  if (!tutActive()) { tutEl.style.display = 'none'; main.classList.remove('tut-pad'); return; }
+  const st = TUT[S.tut.step];
+  tutEl.style.display = 'block'; main.classList.add('tut-pad');
+  const goBtn = st.tab && tab !== st.tab ? `<button class="btn sm" data-act="tab" data-t="${st.tab}">Open ${TABS.find(t => t[0] === st.tab)[2]} →</button>` : '';
+  tutEl.innerHTML = `<div class="row small"><b class="acc">🎓 TUTORIAL ${S.tut.step + 1}/${TUT.length}</b><span class="grow"></span>${st.reward ? `<span class="badge g">+${money(st.reward)}</span>` : ''}<button class="tut-x" data-act="tutSkip">Skip</button></div>
+    <div class="tut-t">${st.title}</div><div class="small">${st.text()}</div>
+    <div class="row" style="margin-top:8px;gap:6px">${goBtn}${st.next ? `<button class="btn sm" data-act="tutNext">${st.last ? 'Finish' : 'Next'}</button>` : st.long ? `<span class="small dim">Keep playing. This completes when you connect it.</span><button class="btn sm ghost" data-act="tutNext">Later</button>` : (goBtn ? '' : '<span class="small dim">👆 Do the highlighted action</span>')}</div>`;
+  tutEl.dataset.key = S.tut.step + tab;
+}
+function tutTick() {
+  if (!tutActive()) { if (tutEl && tutEl.style.display !== 'none') renderTut(); return; }
+  const st = TUT[S.tut.step];
+  if (st.done && st.done()) { tutAdvance(); return; }
+  if (!tutEl || tutEl.dataset.key !== S.tut.step + tab) { renderTut(); if (NATIVE && st.title === 'Storm alerts' && !S.meta.askedNotif) { S.meta.askedNotif = 1; try { NATIVE.requestNotificationPermission(); } catch (e) { } } }
+  // highlight
+  const onTab = !st.tab || tab === st.tab;
+  const sel = onTab ? st.hl() : `.tab[data-t="${st.tab}"]`;
+  const target = document.querySelector(sel);
+  document.querySelectorAll('.tut-hl').forEach(e => { if (e !== target) e.classList.remove('tut-hl'); });
+  if (target) {
+    target.classList.add('tut-hl');
+    if (onTab && tutScrolled !== S.tut.step && main.contains(target)) { tutScrolled = S.tut.step; target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+}
+
+
+// ---------- GRID CREDIT MILESTONES ----------
+const MILESTONES = [
+  { id: 'firstgen', icon: '🌬️', name: 'First Steel in the Ground', desc: 'Build your first solar or wind farm', gc: 1, check: () => S.run.units.solar + S.run.units.wind >= 1 },
+  { id: 'city2', icon: '🏙️', name: 'Growing Territory', desc: 'Connect a second city', gc: 1, check: () => onlineCount() >= 2 },
+  { id: 'contract1', icon: '📜', name: 'Signed & Delivered', desc: 'Complete your first contract', gc: 1, check: () => (S.meta.stats.contracts || 0) >= 1 },
+  { id: 'storm1', icon: '🛡️', name: 'Weathered the Storm', desc: 'Get through a weather event with zero blackouts', gc: 2, check: () => (S.meta.stats.cleanStorms || 0) >= 1 },
+  { id: 'spot500', icon: '💸', name: 'Market Maker', desc: 'Sell 500 MWh into the spot market', gc: 1, check: () => (S.run.ledger.expMWh || 0) >= 500 },
+  { id: 'earn500k', icon: '💰', name: 'Half-Million Grid', desc: 'Earn $500k in a single region', gc: 1, check: () => S.run.earned >= 5e5 },
+  { id: 'rep100', icon: '⭐', name: 'Customer Favorite', desc: 'Reach 100 reputation', gc: 1, check: () => S.run.rep >= 99.5 },
+  { id: 'city3', icon: '🌆', name: 'Full Service Territory', desc: 'Connect all three cities', gc: 2, check: () => onlineCount() >= 3 },
+  { id: 'calls5', icon: '📞', name: 'Cool Under Pressure', desc: 'Answer 5 Dispatch Calls correctly', gc: 2, check: () => (S.meta.stats.callsRight || 0) >= 5 },
+  { id: 'storm5', icon: '🌀', name: 'Storm Veteran', desc: 'Weather 5 events with zero blackouts', gc: 3, check: () => (S.meta.stats.cleanStorms || 0) >= 5 },
+];
+function grantGC(n, why) { S.meta.credits += n; toast('🧬', `+${n} Grid Credit${n > 1 ? 's' : ''}`, why, 'good'); logAlert('🧬', `+${n} GC: ${why}`); }
+function milestoneTick() {
+  S.meta.ach = S.meta.ach || {};
+  MILESTONES.forEach(m => { if (!S.meta.ach[m.id] && m.check()) { S.meta.ach[m.id] = 1; grantGC(m.gc, `Milestone: ${m.name}`); lastStructKey = tab === 'tech' ? '' : lastStructKey; save(); } });
+}
+
+// ---------- DISPATCH CALLS (pop-up decision events) ----------
+let callOpen = null;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function callCash(mult) { const R = REGIONS[S.run.rid]; const base = R.cities.filter(c => S.run.cities[c.id].online).reduce((a, c) => a + c.base, 0); return Math.round(base * R.retail * mult / 100) * 100; }
+const SITUATIONS = [
+  { id: 'stormprep', when: () => { const s = S.run.last; const ev = S.run.events.find(e => e.start > S.gameTime && e.start - S.gameTime < 14 * HOUR); return S.run.units.battery > 0 && ev && s.socFrac < 0.6 ? ev : null; },
+    make: ev => { const d = EVENTS[ev.type]; return { icon: d.icon, title: `${d.name} inbound`, text: `Forecasters say the ${d.name.toLowerCase()} hits in about <b>${Math.round((ev.start - S.gameTime) / HOUR)} hours</b>. Your batteries are only <b>${pct(S.run.last.socFrac)}</b> full. What's the call?`,
+      choices: [
+        { t: 'Charge the batteries now', ok: true, act: () => S.run.modes.battery = 'charge', why: 'Storms bring price spikes, lost renewables and line trouble. Full storage gives you cheap power to fall back on when it hits. Batteries are now set to Charge.' },
+        { t: 'Discharge and sell for quick cash', act: () => S.run.modes.battery = 'discharge', why: 'Selling now leaves you empty right before the price spike. You just traded tomorrow\'s $200 power for today\'s $40. Batteries are now set to Discharge.' },
+        { t: 'Leave it on Auto', why: 'Basic Auto won\'t pre-charge for weather. It only reacts once you\'re already short. Getting ahead of the front is the whole game.' }] }; } },
+  { id: 'spike', when: () => { const s = S.run.last; return S.run.units.battery > 0 && s.price > Math.max(S.run.avgPrice * 1.6, REGIONS[S.run.rid].spotBase * 1.8) && s.socFrac > 0.3 ? 1 : null; },
+    make: () => ({ icon: '📈', title: 'Price spike!', text: `Spot just jumped to <b>$${Math.round(S.run.last.price)}/MWh</b>, way above the 24h average of $${Math.round(S.run.avgPrice)}. Your batteries hold <b>${pct(S.run.last.socFrac)}</b>.`,
+      choices: [
+        { t: 'Discharge into the spike', ok: true, act: () => S.run.modes.battery = 'discharge', why: 'Buy low, sell high. Spikes are exactly what storage is for. Batteries are now set to Discharge; switch back to Auto or Charge once prices cool.' },
+        { t: 'Charge up while you can', act: () => S.run.modes.battery = 'charge', why: 'Charging now means buying the most expensive power of the day. Batteries are now set to Charge.' },
+        { t: 'Turn the peakers off to save fuel', act: () => S.run.modes.peaker = 'off', why: 'Peakers burn ~$90/MWh of fuel. At these prices every MW they make is profit. Peakers are now Off.' }] }) },
+  { id: 'cheap', when: () => { const s = S.run.last; return S.run.units.battery > 0 && s.price < S.run.avgPrice * 0.7 && s.socFrac < 0.7 && S.run.modes.battery !== 'charge' ? 1 : null; },
+    make: () => ({ icon: '🔋', title: 'Bargain power', text: `Spot has dropped to <b>$${Math.round(S.run.last.price)}/MWh</b>, about ${pct(1 - S.run.last.price / S.run.avgPrice)} below the daily average. Batteries are at ${pct(S.run.last.socFrac)}.`,
+      choices: [
+        { t: 'Sell what\'s stored', act: () => S.run.modes.battery = 'discharge', why: 'Selling into the cheapest hour of the day leaves money on the table. Batteries are now set to Discharge.' },
+        { t: 'Fill the batteries', ok: true, act: () => S.run.modes.battery = 'charge', why: 'Cheap hours are for charging. That stored energy will be worth 2–3× at the evening peak. Batteries are now set to Charge.' },
+        { t: 'Do nothing', why: 'Idle storage earns nothing. The spread between cheap and peak hours is free money.' }] }) },
+  { id: 'strain', when: () => { const s = S.run.last, R = REGIONS[S.run.rid]; const i = s.cityOut.findIndex((co, i) => S.run.cities[R.cities[i].id].online && co.strain > 0.9 && !co.tripped); if (i < 0) return null; const c = R.cities[i]; return S.run.cash >= E.lineUpgCost(c, S.run.cities[c.id]) * 0.5 ? c : null; },
+    make: c => { const cost = Math.round(E.lineUpgCost(c, S.run.cities[c.id]) * 0.5); return { icon: '🗼', title: `${c.name} substation running hot`, text: `The ${c.name} feeder is at <b>${pct(S.run.last.cityOut[REGIONS[S.run.rid].cities.indexOf(c)].strain)}</b> of its rating. A crew is available today for an emergency upgrade at half price.`,
+      choices: [
+        { t: `Upgrade now (${money(cost, 0)})`, ok: true, act: () => { S.run.cash -= cost; S.run.cities[c.id].lineLvl++; }, why: `Line limits are hard limits. Over 100%, customers go dark no matter how much generation you have. ${c.name}'s substation is upgraded.` },
+        { t: 'Run the peakers at max', act: () => S.run.modes.peaker = 'max', why: 'More generation doesn\'t help a congested line. The bottleneck is the wire, not the supply. Peakers are now on Max.' },
+        { t: 'Ignore it for now', why: 'One cold evening or heat wave will push that line past 100% and trigger rolling blackouts.' }] }; } },
+  { id: 'hydrolow', when: () => S.run.units.hydro > 0 && S.run.last.resFrac < 0.25 && S.run.modes.hydro !== 'conserve' ? 1 : null,
+    make: () => ({ icon: '💧', title: 'Reservoir running low', text: `Your reservoir is down to <b>${pct(S.run.last.resFrac)}</b> and there's no big rain in the forecast.`,
+      choices: [
+        { t: 'Max release while it lasts', act: () => S.run.modes.hydro = 'max', why: 'Draining it now leaves nothing for the next cold snap or price spike. Hydro is set to Max.' },
+        { t: 'Conserve water for peaks', ok: true, act: () => S.run.modes.hydro = 'conserve', why: 'Water is stored energy. When it\'s scarce, save it for the hours it\'s worth the most. Hydro is set to Conserve; it still covers emergencies.' }] }) },
+  { id: 'peakerburn', when: () => S.run.modes.peaker === 'max' && S.run.last.price < REGIONS[S.run.rid].fuel * 0.8 && S.run.last.shortage < 1 ? 1 : null,
+    make: () => ({ icon: '🔥', title: 'Peakers burning cash', text: `Your gas peakers are on <b>Max</b>, burning <b>$${REGIONS[S.run.rid].fuel}/MWh</b> in fuel while the market only pays <b>$${Math.round(S.run.last.price)}</b>.`,
+      choices: [
+        { t: 'Keep them running, just in case', why: 'Every MWh costs more to make than it earns. Auto will still fire them if you run short.' },
+        { t: 'Switch peakers back to Auto', ok: true, act: () => S.run.modes.peaker = 'auto', why: 'Peakers are for peaks and emergencies. When the market is cheaper than your fuel, buy instead. Peakers are back on Auto.' }] }) },
+];
+const QUIZ = [
+  { icon: '☀️', q: 'A reporter asks why your solar farms barely produce in December, even on clear days. What do you tell them?', a: ['Panels stop working below freezing', 'The sun is low and days are short, so far less light hits the panels', 'Snow on the ground blocks the light'], c: 1, why: 'Low sun angle spreads sunlight over more area, and winter days are short. Cold actually makes panels slightly more efficient.' },
+  { icon: '🌬️', q: 'During 60 mph gusts, your wind farms dropped to zero output. Why?', a: ['The turbines hit cut-out speed and shut down to protect themselves', 'The grid rejected the power', 'Wind that strong is too turbulent to measure'], c: 0, why: 'Turbines feather their blades and stop above roughly 55 mph to avoid damage. Too much wind is as bad as too little.' },
+  { icon: '🕕', q: 'Why do spot prices so often spike around 6–7pm?', a: ['Power plants change shifts', 'People get home and load peaks just as solar fades out', 'Transmission lines cool down'], c: 1, why: 'The evening ramp: demand climbs as solar output drops off. It\'s the most valuable time to discharge storage.' },
+  { icon: '✂️', q: 'Your dashboard says you "curtailed" 40 MW of wind. What happened?', a: ['A storm damaged the turbines', 'You produced more than you could use, store or sell, so it was wasted', 'The wind farms were turned into peakers'], c: 1, why: 'Curtailment is throwing away free renewable output. More storage or interconnect capacity turns it into money.' },
+  { icon: '🧊', q: 'Why are ice storms so hard on the grid?', a: ['Ice adds weight and wind makes heavy lines gallop until they snap or fault', 'Ice blocks the electricity', 'Cold makes copper stop conducting'], c: 0, why: 'Ice loading can add hundreds of pounds per span. That\'s why ice storms derate lines and cause trips.' },
+  { icon: '📉', q: 'The spot price just went negative. What does that mean for you?', a: ['The market is broken', 'You get paid to take power, so charge everything', 'You owe money for every MW you use'], c: 1, why: 'Negative prices happen when generators would rather pay than shut down. Charging storage at negative prices is pure profit.' },
+  { icon: '🤠', q: 'Why is the Texas (ERCOT) market so much more volatile than others?', a: ['It\'s mostly an island grid with little import capacity and a very high price cap', 'Texas has more power plants', 'Prices are set by the governor'], c: 0, why: 'With few ties to neighboring grids, ERCOT can\'t import its way out of a shortage, so prices can run all the way to $5,000/MWh.' },
+  { icon: '🔥', q: 'Besides AC load, what else does a heat dome do to the grid?', a: ['Nothing, heat only affects demand', 'Hot lines sag and must be derated, so they carry less power', 'Solar panels produce double'], c: 1, why: 'Conductors expand and sag in heat, so operators lower their ratings, right when AC demand peaks.' },
+  { icon: '🔋', q: 'Your batteries have 88% round-trip efficiency. What does that mean?', a: ['They\'re 88% charged', 'For every 100 MWh you store, you get about 88 back', 'They last 88% as long as advertised'], c: 1, why: 'Some energy is lost as heat in each charge and discharge cycle. You need a price spread wider than the loss to profit.' },
+  { icon: '💧', q: 'Why do people call hydro reservoirs "the original battery"?', a: ['Dams contain giant batteries', 'Stored water can be released to make power exactly when it\'s needed', 'Water conducts electricity'], c: 1, why: 'A reservoir stores energy as water height. Releasing it on demand makes hydro the most flexible clean resource.' },
+  { icon: '❄️', q: 'Why does a cold snap push demand up so hard in the Pacific Northwest and Midwest?', a: ['Lots of homes heat with electricity, so load climbs as temperatures fall', 'Cold air makes the wires leak', 'People turn on more lights'], c: 0, why: 'Electric heat and heat pumps work harder the colder it gets, so every degree below about 60°F adds load.' },
+  { icon: '🏭', q: 'What\'s the point of a gas "peaker" plant?', a: ['It runs 24/7 as cheap baseload', 'It starts fast to cover short demand peaks, at a high fuel cost per MWh', 'It stores excess solar'], c: 1, why: 'Peakers are expensive insurance: quick to fire up, pricey to run. Use them when the market or an emergency demands it.' },
+];
+function scheduleNextCall(minH, maxH) { S.run.nextCall = S.gameTime + Math.max((minH + Math.random() * (maxH - minH)) * HOUR, speedRate() * 150e3); } // at very high speeds, at most one call per ~2.5 real minutes
+function callTick() {
+  if (!S.run || callOpen || S._offline || $('#modalRoot').innerHTML || tutActive() || !S.run.last) return;
+  if (!S.run.nextCall) { scheduleNextCall(2, 4); return; }
+  if (S.gameTime < S.run.nextCall) return;
+  // prefer a live situation; otherwise a knowledge quiz
+  const live = SITUATIONS.map(x => ({ x, arg: x.when() })).filter(o => o.arg);
+  let call;
+  if (live.length && Math.random() < 0.8) { const o = pick(live); call = Object.assign({ kind: 'live', sid: o.x.id }, o.x.make(o.arg)); }
+  else {
+    S.meta.quizSeen = S.meta.quizSeen || [];
+    let pool = QUIZ.map((q, i) => i).filter(i => !S.meta.quizSeen.includes(i));
+    if (!pool.length) { S.meta.quizSeen = []; pool = QUIZ.map((q, i) => i); }
+    const qi = pick(pool); S.meta.quizSeen.push(qi); const q = QUIZ[qi];
+    call = { kind: 'quiz', icon: q.icon, title: 'Dispatch Desk Quiz', text: q.q, choices: q.a.map((t, i) => ({ t, ok: i === q.c, why: q.why })) };
+  }
+  // shuffle choices so the right one isn't always in the same slot
+  call.choices = call.choices.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  callOpen = call; S.paused = true;
+  showModal(`<div class="small acc" style="letter-spacing:1.5px;font-weight:700">📞 DISPATCH CALL · GAME PAUSED</div>
+    <h2 style="margin-top:4px">${call.icon} ${call.title}</h2><p>${call.text}</p>
+    <div class="small dim" style="margin-bottom:10px">Right answer: <b class="good">+${money(callCash(call.kind === 'live' ? 3 : 2), 0)}</b>, +reputation${call.kind === 'live' ? ', <b class="acc">+1 Grid Credit</b>' : ''}${call.kind === 'quiz' ? ' · 3 right in a row earns <b class="acc">+1 GC</b>' : ''}</div>
+    ${call.choices.map((c, i) => `<button class="btn ghost full" style="margin-bottom:8px;text-align:left;color:var(--text);border-color:var(--line);background:var(--panel)" data-act="callPick" data-i="${i}">${esc(c.t)}</button>`).join('')}`, { lock: true });
+}
+function callPick(i) {
+  const call = callOpen; if (!call) return; const ch = call.choices[i];
+  ch.act && ch.act();
+  const st = S.meta.stats; let reward = '';
+  if (ch.ok) {
+    const cash = callCash(call.kind === 'live' ? 3 : 2); S.run.cash += cash; S.run.earned += cash; S.run.rep = E.clamp(S.run.rep + 3, 0, 100);
+    st.callsRight = (st.callsRight || 0) + 1;
+    reward = `+${money(cash, 0)} · +3 rep`;
+    if (call.kind === 'live') { S.meta.credits += 1; reward += ' · <b class="acc">+1 GC</b>'; }
+    else { st.quizStreak = (st.quizStreak || 0) + 1; if (st.quizStreak >= 3) { st.quizStreak = 0; S.meta.credits += 1; reward += ' · <b class="acc">+1 GC streak bonus!</b>'; } else reward += ` · streak ${st.quizStreak}/3`; }
+  } else { if (call.kind === 'quiz') st.quizStreak = 0; if (call.kind === 'live') S.run.rep = E.clamp(S.run.rep - 1, 0, 100); }
+  const right = call.choices.find(c => c.ok);
+  showModal(`<h2 style="color:${ch.ok ? 'var(--good)' : 'var(--bad)'}">${ch.ok ? '✅ Good call!' : '❌ Not quite'}</h2>
+    ${ch.ok ? `<div class="mono good" style="font-size:16px;margin-bottom:8px">${reward}</div>` : `<p class="small">Best answer: <b>${esc(right.t)}</b></p>`}
+    <p class="small">${ch.why}</p>${!ch.ok && right.why !== ch.why ? `<p class="small dim">${right.why}</p>` : ''}
+    <button class="btn full" data-act="callDone">Back to work</button>`, { lock: true });
+  logAlert(ch.ok ? '📞' : '📵', `Dispatch call "${call.title}": ${ch.ok ? 'answered correctly' : 'missed'}.`);
+  save();
+}
+
+// ---------- render dispatcher ----------
+const VIEWS = { grid: [gridStruct, renderGrid, updateGrid], dispatch: [dispatchStruct, renderDispatch, updateDispatch], build: [buildStruct, renderBuild, () => { }], market: [marketStruct, renderMarket, updateMarket], tech: [techStruct, renderTech, updateTech], shop: [shopStruct, renderShop, () => { }] };
+function render() {
+  if (!S.run) return;
+  chartTick++;
+  renderHUD();
+  const [sk, rn, up] = VIEWS[tab];
+  const key = tab + sk();
+  if (key !== lastStructKey) { const st = main.scrollTop; rn(); lastStructKey = key; main.scrollTop = st; }
+  up();
+  tutTick();
+  milestoneTick();
+  callTick();
+  // affordability
+  main.querySelectorAll('[data-cost]').forEach(b => b.classList.toggle('dis', S.run.cash < +b.dataset.cost));
+}
+
+// ---------- actions ----------
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act; const run = S.run; const R = run && REGIONS[run.rid];
+  if (['buy', 'upg', 'unlockCity', 'lineUpg', 'accept', 'callPick', 'tech', 'prestigeTo', 'buyProduct'].includes(a)) buzz(a === 'prestigeTo' ? 'HEAVY' : a === 'tech' ? 'MEDIUM' : 'LIGHT');
+  if (a === 'closeModalBg' && ev.target !== el) return;
+  ev.stopPropagation();
+  switch (a) {
+    case 'closeModal': case 'closeModalBg': closeModal(); break;
+    case 'tutNext': tutAdvance(); break;
+    case 'testerTry': { const v = (document.getElementById('testerCode') || {}).value || ''; if (v.trim().toUpperCase() === 'CWICK-GRID-7') { S.meta.tester = true; closeModal(); toast('🔧', 'Tester mode ON', 'Shop items grant free on this device for testing.', 'warn'); lastStructKey = ''; save(); } else toast('🔒', 'Wrong code', 'Try again.', 'bad'); break; }
+    case 'testerOff': S.meta.tester = false; closeModal(); toast('🔧', 'Tester mode OFF', 'Store gates are back on.', 'warn'); lastStructKey = ''; save(); break;
+    case 'toastLvl': S.meta.toastLevel = el.dataset.v; lastStructKey = ''; save(); break;
+    case 'callPick': callPick(+el.dataset.i); break;
+    case 'callDone': callOpen = null; S.paused = false; closeModal(); scheduleNextCall(7, 13); lastStructKey = ''; save(); break;
+    case 'tutSkip': showModal(`<h2>Skip the tutorial?</h2><p class="dim">You can replay it anytime from Shop → Settings.</p><button class="btn full" data-act="tutSkipYes">Skip tutorial</button><button class="btn ghost full" style="margin-top:8px" data-act="closeModal">Keep going</button>`); break;
+    case 'tutSkipYes': S.tut = { step: TUT.length, done: true }; closeModal(); renderTut(); save(); break;
+    case 'tutReplay': S.tut = { step: 0, done: false }; tutScrolled = -1; tab = 'grid'; renderTabs(); lastStructKey = ''; renderTut(); save(); main.scrollTop = 0; break;
+    case 'collectOffline': S.pendingDouble = null; closeModal(); save(); break;
+    case 'tab': tab = el.dataset.t; renderTabs(); lastStructKey = ''; main.scrollTop = 0; break;
+    case 'tip': S.seenTips[el.dataset.k] = 1; lastStructKey = ''; break;
+    case 'selCity': selCity = el.dataset.c; if (tab !== 'grid') { tab = 'grid'; renderTabs(); } lastStructKey = ''; break;
+    case 'unlockCity': { const c = R.cities.find(x => x.id === el.dataset.c); if (run.cash < c.unlock) break;
+      const firm = E.interconnectCap(S) + run.units.peaker * UNITS.peaker.mw + E.hydroCap(S) + E.battRate(S);
+      const peakNeed = R.cities.filter(x => run.cities[x.id].online || x.id === c.id).reduce((a, x) => a + x.base, 0) * 1.35;
+      if (firm < peakNeed && !el.dataset.ok) { showModal(`<h2>⚠️ Capacity check</h2><p>${c.name} will push your evening peak to roughly <b>${Math.round(peakNeed)} MW</b>. Your firm supply (interconnect + peakers + hydro + batteries) is only <b class="bad">${Math.round(firm)} MW</b>, and wind or sun may not show up.</p><p class="dim small">Short supply means rolling blackouts and reputation loss. Consider more peakers, batteries, or an interconnect upgrade first.</p><button class="btn full warnb" data-act="unlockCity" data-c="${c.id}" data-ok="1">Connect anyway — ${money(c.unlock, 0)}</button><button class="btn ghost full" style="margin-top:8px" data-act="closeModal">Build capacity first</button>`); break; }
+      closeModal();
+      { run.cash -= c.unlock; run.cities[c.id].online = true; selCity = c.id; toast('🏙️', 'City connected', `${c.name} is on your grid. Watch that load!`, 'good'); logAlert('🏙️', `${c.name} connected to your grid.`); lastStructKey = ''; save(); } break; }
+    case 'lineUpg': { const c = R.cities.find(x => x.id === el.dataset.c); const cs = run.cities[c.id]; const cost = E.lineUpgCost(c, cs); if (run.cash >= cost) { run.cash -= cost; cs.lineLvl++; toast('🗼', 'Substation upgraded', `${c.name} line limit now ${Math.round(E.lineCap(S, c, cs))} MW`); lastStructKey = ''; } break; }
+    case 'buy': { const k = el.dataset.k; const cost = E.unitCost(S, k); if (run.cash >= cost) { run.cash -= cost; run.units[k]++; if (k === 'hydro') run.reservoir += UNITS.hydro.res * (R.hydroScale || 1) * 0.5; lastStructKey = ''; } break; }
+    case 'upg': { const k = el.dataset.k; const cost = k === 'interconnect' ? E.interUpgCost(S) : k === 'trackers' ? E.trackerCost(S) : E.turbineCost(S); if (run.cash >= cost) { run.cash -= cost; run.upg[k]++; lastStructKey = ''; } break; }
+    case 'mode': run.modes[el.dataset.m] = el.dataset.v; lastStructKey = ''; break;
+    case 'ad': watchAd(el.dataset.k); break;
+    case 'accept': if (E.acceptContract(S, +el.dataset.id, S.gameTime)) { toast('📜', 'Contract signed', 'Clock is running — check Market for progress.'); lastStructKey = ''; } break;
+    case 'tech': { const k = el.dataset.k, d = TECH[k], l = E.techLvl(S, k); if (l < d.max && S.meta.credits >= d.cost(l)) { S.meta.credits -= d.cost(l); S.meta.tech[k] = l + 1; toast(d.icon, 'Tech researched', d.name + ' Lv ' + (l + 1), 'good'); lastStructKey = ''; save(); } break; }
+    case 'prestige': if (E.prestigeReady(S).ok) regionPicker(true); break;
+    case 'prestigeTo': { const g = E.doPrestige(S, el.dataset.r, S.gameTime); closeModal(); selCity = null; tab = 'grid'; renderTabs(); lastStructKey = ''; toast('🌎', 'Grid stabilized!', `+${g} Grid Credits. Welcome to ${REGIONS[el.dataset.r].name}.`, 'good'); logAlert('🌎', `Expanded to ${REGIONS[el.dataset.r].name}.`); save(); break; }
+    case 'startRegion': S.run = E.newRun(S.meta, el.dataset.r, S.gameTime); if (!S.tut) S.tut = { step: 0, done: false }; closeModal(); selCity = null; renderTabs(); lastStructKey = ''; save(); break;
+    case 'skin': S.meta.skin = el.dataset.k; applySkin(); lastStructKey = ''; save(); break;
+    case 'clock': S.clockMode = el.dataset.v; lastStructKey = ''; save(); break;
+    case 'buyProduct': if (!el.classList.contains('dis')) buyProduct(el.dataset.id); break;
+    case 'restore': if (NATIVE) try { NATIVE.restorePurchases(); toast('🛒', 'Restoring', 'Checking Google Play for your purchases…', 'warn'); } catch (e) { } break;
+    case 'demoAdFree': S.meta.adFree = true; toast('🎟️', 'Demo purchase', 'Ad-free enabled (no charge — prototype).', 'good'); lastStructKey = ''; break;
+    case 'demoStarter': if (!run.starterClaimed) { run.starterClaimed = true; run.units.battery += 2; run.upg.interconnect++; toast('⛈️', 'Demo purchase', 'Storm-Ready bundle added: +2 batteries, +1 interconnect.', 'good'); lastStructKey = ''; } break;
+    case 'demoRegion': if (!S.meta.unlocked.includes(el.dataset.r)) { S.meta.unlocked.push(el.dataset.r); toast('🗺️', 'Demo purchase', REGIONS[el.dataset.r].name + ' unlocked for your next expansion.', 'good'); lastStructKey = ''; } break;
+    case 'exportSave': { let code = ''; try { code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { } $('#saveArea').innerHTML = `<input class="code" readonly value="${code}" style="margin-top:8px">`; const inp = $('#saveArea input'); inp.select(); try { navigator.clipboard.writeText(code).then(() => toast('📋', 'Copied', 'Save code copied to clipboard.')).catch(() => { }); } catch (e) { } break; }
+    case 'importSave': $('#saveArea').innerHTML = `<input class="code" placeholder="Paste save code" id="impIn" style="margin-top:8px"><button class="btn sm" style="margin-top:6px" data-act="doImport">Load save</button>`; break;
+    case 'doImport': try { const d = JSON.parse(decodeURIComponent(escape(atob($('#impIn').value.trim())))); if (d && d.meta) { S = d; applySkin(); lastStructKey = ''; save(); toast('💾', 'Save loaded', 'Welcome back, dispatcher.', 'good'); } } catch (e) { toast('⚠️', 'Import failed', 'That code didn\'t parse.', 'bad'); } break;
+    case 'reset': showModal(`<h2>Reset everything?</h2><p class="dim">All regions, credits and tech will be wiped.</p><button class="btn full" style="background:var(--bad);border-color:var(--bad)" data-act="doReset">Yes, reset</button><button class="btn ghost full" style="margin-top:8px" data-act="closeModal">Cancel</button>`); break;
+    case 'doReset': try { localStorage.removeItem(SAVE_KEY); } catch (e) { } S = E.newGame(Date.now()); closeModal(); applySkin(); regionPicker(false); break;
+  }
+});
+$('#speedBtn').addEventListener('click', () => { const i = SPEED_ORDER.indexOf(S.clockMode); S.clockMode = SPEED_ORDER[(i + 1) % SPEED_ORDER.length]; lastStructKey = ''; save(); });
+let logoTaps = 0, logoTimer = null;
+document.querySelector('.logo').addEventListener('click', () => {
+  logoTaps++; clearTimeout(logoTimer); logoTimer = setTimeout(() => logoTaps = 0, 2500);
+  if (logoTaps >= 7) { logoTaps = 0; showModal(`<h2>🔧 Tester access</h2><p class="small dim">${isTester() ? 'Tester mode is ON on this device.' : 'Enter the tester code.'}</p>${isTester() ? '<button class="btn full ghost" data-act="testerOff">Turn tester mode off</button>' : '<input class="code" id="testerCode" placeholder="Code" autocomplete="off" style="font-size:16px;padding:10px"><button class="btn full" style="margin-top:8px" data-act="testerTry">Unlock</button>'}<button class="btn ghost full" style="margin-top:8px" data-act="closeModal">Close</button>`); }
+});
+function applySkin() { document.body.className = S.meta.skin && S.meta.skin !== 'ops' ? 'skin-' + S.meta.skin : ''; }
+
+// ---------- Capacitor (Android app) hooks ----------
+if (IS_APP && CAP.App) {
+  try {
+    CAP.App.addListener('backButton', () => { if (!(window.GS_onBack && GS_onBack())) CAP.App.minimizeApp(); });
+    CAP.App.addListener('pause', () => window.GS_onAppPause && GS_onAppPause());
+    CAP.App.addListener('resume', () => window.GS_onAppResume && GS_onAppResume());
+  } catch (e) { }
+}
+
+// ---------- boot ----------
+(function boot() {
+  const now = Date.now();
+  S = load();
+  if (!S || !S.meta) S = E.newGame(now);
+  S.paused = false; callOpen = null;
+  if (S.run && !S.tut) S.tut = { step: 0, done: false }; // existing saves get the new tutorial once
+  if (S.gameTime < now - 400 * HOUR) S.gameTime = now; // keep seasons sane after a long absence
+  applySkin(); renderTabs();
+  if (!S.run) regionPicker(false); else offlineCatchup();
+  lastFrame = Date.now();
+  setInterval(frame, 250);
+  setInterval(save, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); nativeScheduleAlerts(); } else { lastFrame = Date.now(); nativeCancelAlerts(); offlineCatchup(); } });
+})();
+
+</script>
+
+<!-- CwickGames web demo limit -->
+<style>
+#cgDemo{position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,14,.94);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#cgDemo .box{max-width:420px;width:100%;background:#15181f;border:2px solid #FFD23F;border-radius:20px;padding:28px 24px;text-align:center;color:#f2f2f2}
+#cgDemo h2{margin:0 0 6px;font-size:28px;color:#FFD23F}
+#cgDemo p{margin:10px 0;font-size:17px;line-height:1.45;color:#d0d4dc}
+#cgDemo a,#cgDemo button{display:block;width:100%;box-sizing:border-box;margin-top:14px;padding:15px;border-radius:12px;font-size:17px;font-weight:800;text-decoration:none;cursor:pointer;border:0}
+#cgDemo a{background:#FFD23F;color:#111}
+#cgDemo button{background:transparent;color:#d0d4dc;border:2px solid #3a3f4b}
+</style>
+<script>
+(function(){
+  var DONE='cg_demo_done_GridStorm';
+  try{ if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()) return; }catch(e){}
+  function show(){
+    if(document.getElementById('cgDemo')) return;
+    var d=document.createElement('div'); d.id='cgDemo';
+    d.innerHTML='<div class="box"><h2>That\'s the demo!</h2><p>You\'ve played the first 30 days of <b>GridStorm</b>.</p><p>The full game is coming soon to <b>Google Play</b>.</p><a href="https://cwickgames.github.io/CwickGames/">Visit CwickGames</a><button type="button" id="cgRestart">Start the demo over</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('cgRestart').onclick=function(){ if(!confirm('Start over? Your demo progress will be erased.')) return; try{ save=function(){}; window.onbeforeunload=null; }catch(e){} try{ localStorage.removeItem('gridstorm_save_v1');localStorage.removeItem('cg_gs_start'); localStorage.removeItem(DONE); }catch(e){} location.reload(); };
+  }
+  function check(){ try{ if(typeof S!=='undefined'&&S&&S.run&&!localStorage.getItem('cg_gs_start'))localStorage.setItem('cg_gs_start',String(S.run.startedAt)); if(localStorage.getItem(DONE)==='1' || (typeof S!=='undefined'&&S&&S.run&&localStorage.getItem('cg_gs_start')&&(S.gameTime-Number(localStorage.getItem('cg_gs_start')))>=30*24*3600e3)){ localStorage.setItem(DONE,'1'); try{save()}catch(e){} show(); } }catch(e){} }
+  if(localStorage.getItem(DONE)==='1') document.addEventListener('DOMContentLoaded',show);
+  setInterval(check,1500);
+})();
+</script>
+</body>
+</html>
